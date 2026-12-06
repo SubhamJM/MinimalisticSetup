@@ -108,6 +108,12 @@ else
   AUR_PACKAGES+=(zen-browser-bin)
 fi
 
+if pacman -Si awww >/dev/null 2>&1; then
+  PACMAN_PACKAGES+=(awww)
+else
+  AUR_PACKAGES+=(awww)
+fi
+
 # ------------------------------------------------------------------------------
 # 2. Helper functions
 # ------------------------------------------------------------------------------
@@ -241,6 +247,9 @@ deploy_dotfiles() {
   done
 
   backup_and_link "$REPO_DIR/.themes/caelus" "$HOME/.themes/caelus"
+  if [[ -d "$REPO_DIR/Wallpapers" ]]; then
+    backup_and_link "$REPO_DIR/Wallpapers" "$HOME/Wallpapers"
+  fi
 
   local sway_scripts=(
     status.py
@@ -253,6 +262,8 @@ deploy_dotfiles() {
     clip-preview.sh
     launch-theme-switcher.sh
     theme-preview.sh
+    launch-wallpaper.sh
+    wallpaper-preview.sh
   )
   for script in "${sway_scripts[@]}"; do
     if [[ -f "$REPO_DIR/.config/sway/$script" ]]; then
@@ -345,6 +356,7 @@ Next steps / manual notes:
      - Super + Space       : fsel app launcher
      - Super + v           : fsel clipboard manager (text + images via cliphist)
      - Super + t           : fsel theme switcher (6 themes)
+     - Super + w           : fsel wallpaper switcher (~/Wallpapers)
      - Super + p           : fzf power menu
      - Super + b           : Zen Browser
      - Super + f / Shift+f : Maximize window / Fullscreen

@@ -6,4 +6,5 @@ exec systemctl --user import-environment DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CU
 exec systemctl --user start xdg-desktop-portal-wlr.service
 exec syncthing serve --no-browser
 exec_always "pgrep -x autotiling >/dev/null || exec autotiling"
+exec_always "pgrep -x awww-daemon >/dev/null || exec awww-daemon --quiet"
 exec_always "pkill -x wl-paste >/dev/null 2>&1 || true; wl-paste --type text --watch cliphist store & wl-paste --type image --watch cliphist store &"

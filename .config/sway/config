@@ -15,9 +15,11 @@ set $menu ~/.config/sway/launch-single.sh fsel-launcher kitty --app-id fsel-laun
 set $powermenu ~/.config/sway/launch-single.sh power-menu foot --app-id power-menu -T "Power Menu" -w 624x360 ~/.config/sway/powermenu.sh
 set $clipboard ~/.config/sway/launch-single.sh fsel-clipboard kitty --app-id fsel-clipboard -c ~/.config/sway/kitty-launcher.conf ~/.config/sway/launch-clipboard.sh
 set $themeswitcher ~/.config/sway/launch-single.sh fsel-theme kitty --app-id fsel-theme -c ~/.config/sway/kitty-launcher.conf ~/.config/sway/launch-theme-switcher.sh
+set $wallpapers ~/.config/sway/launch-single.sh fsel-wallpaper kitty --app-id fsel-wallpaper -c ~/.config/sway/kitty-launcher.conf ~/.config/sway/launch-wallpaper.sh
 for_window [app_id="fsel-launcher"] floating enable, border pixel 2, resize set 1040 px 660 px, move position center
 for_window [app_id="fsel-clipboard"] floating enable, border pixel 2, resize set 1040 px 660 px, move position center
 for_window [app_id="fsel-theme"] floating enable, border pixel 2, resize set 1040 px 660 px, move position center
+for_window [app_id="fsel-wallpaper"] floating enable, border pixel 2, resize set 1040 px 660 px, move position center
 for_window [app_id="power-menu"] floating enable, border pixel 2, resize set 520 px 300 px, move position center
 for_window [floating] border pixel 2
 for_window [app_id="(?i).*blueman.*"] floating enable, resize set 720 480
@@ -59,6 +61,7 @@ set $fullscsh grim - | wl-copy
     bindsym $mod+space exec $menu
     bindsym $mod+v exec $clipboard
     bindsym $mod+t exec $themeswitcher
+    bindsym $mod+w exec $wallpapers
     bindsym $mod+p exec $powermenu
     bindsym $mod+b exec zen-browser
     bindsym $mod+e exec $term yazi
@@ -110,7 +113,7 @@ set $fullscsh grim - | wl-copy
     bindsym $mod+g splith
     bindsym $mod+c splitv
     bindsym $mod+s layout stacking
-    bindsym $mod+w layout tabbed
+    # bindsym $mod+w layout tabbed (reassigned to $wallpapers)
 
     bindsym $mod+f exec ~/.config/sway/maximize.py
     bindsym $mod+Shift+f fullscreen

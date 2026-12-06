@@ -387,10 +387,10 @@ def update_yazi(t: dict) -> None:
     content = f"""# {t['name']} theme for Yazi
 
 [mgr]
-cwd = {{ fg = "{t['accent_bright']}", bold = true }}
+cwd = {{ fg = "{t['accent_bright']}" }}
 
-find_keyword  = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
-find_position = {{ fg = "{t['accent']}", bg = "reset", bold = true, italic = true }}
+find_keyword  = {{ fg = "{t['on_accent']}", bg = "{t['accent']}" }}
+find_position = {{ fg = "{t['accent']}", bg = "reset", italic = true }}
 
 symlink_target = {{ fg = "{t['cyan']}", italic = true }}
 
@@ -399,29 +399,29 @@ marker_cut      = {{ fg = "{t['red']}", bg = "{t['red']}" }}
 marker_marked   = {{ fg = "{t['blue']}", bg = "{t['blue']}" }}
 marker_selected = {{ fg = "{t['accent']}", bg = "{t['accent']}" }}
 
-count_copied   = {{ fg = "{t['on_accent']}", bg = "{t['green']}", bold = true }}
-count_cut      = {{ fg = "{t['on_accent']}", bg = "{t['red']}", bold = true }}
-count_selected = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
+count_copied   = {{ fg = "{t['on_accent']}", bg = "{t['green']}" }}
+count_cut      = {{ fg = "{t['on_accent']}", bg = "{t['red']}" }}
+count_selected = {{ fg = "{t['on_accent']}", bg = "{t['accent']}" }}
 
 border_style = {{ fg = "{t['border']}" }}
 
 [tabs]
-active   = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
+active   = {{ fg = "{t['on_accent']}", bg = "{t['accent']}" }}
 inactive = {{ fg = "{t['fg']}", bg = "{t['elevated']}" }}
 
 [mode]
-normal_main = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
+normal_main = {{ fg = "{t['on_accent']}", bg = "{t['accent']}" }}
 normal_alt  = {{ fg = "{t['accent']}", bg = "{t['elevated']}" }}
 
-select_main = {{ fg = "{t['on_accent']}", bg = "{t['magenta']}", bold = true }}
+select_main = {{ fg = "{t['on_accent']}", bg = "{t['magenta']}" }}
 select_alt  = {{ fg = "{t['magenta']}", bg = "{t['elevated']}" }}
 
-unset_main = {{ fg = "{t['on_accent']}", bg = "{t['red']}", bold = true }}
+unset_main = {{ fg = "{t['on_accent']}", bg = "{t['red']}" }}
 unset_alt  = {{ fg = "{t['red']}", bg = "{t['elevated']}" }}
 
 [indicator]
 parent  = {{ fg = "{t['fg']}", bg = "{t['elevated']}" }}
-current = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
+current = {{ fg = "{t['on_accent']}", bg = "{t['accent']}" }}
 preview = {{ underline = true }}
 
 [status]
@@ -431,31 +431,31 @@ perm_read  = {{ fg = "{t['accent']}" }}
 perm_write = {{ fg = "{t['red']}" }}
 perm_exec  = {{ fg = "{t['cyan']}" }}
 
-progress_label  = {{ fg = "{t['fg']}", bold = true }}
+progress_label  = {{ fg = "{t['fg']}" }}
 progress_normal = {{ fg = "{t['accent']}", bg = "{t['surface']}" }}
 progress_error  = {{ fg = "{t['red']}", bg = "{t['surface']}" }}
 
 [which]
 border          = {{ fg = "{t['accent']}" }}
 mask            = {{ bg = "{t['bg_deep']}" }}
-cand            = {{ fg = "{t['accent']}", bold = true }}
+cand            = {{ fg = "{t['accent']}" }}
 rest            = {{ fg = "{t['muted']}" }}
 desc            = {{ fg = "{t['fg']}" }}
 separator_style = {{ fg = "{t['border']}" }}
 
 [confirm]
 border  = {{ fg = "{t['accent']}" }}
-title   = {{ fg = "{t['accent_bright']}", bold = true }}
+title   = {{ fg = "{t['accent_bright']}" }}
 body    = {{ fg = "{t['fg']}" }}
 list    = {{ fg = "{t['fg_soft']}" }}
-btn_yes = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
+btn_yes = {{ fg = "{t['on_accent']}", bg = "{t['accent']}" }}
 btn_no  = {{ fg = "{t['fg']}", bg = "{t['elevated']}" }}
 
 [spot]
 border   = {{ fg = "{t['accent']}" }}
-title    = {{ fg = "{t['accent_bright']}", bold = true }}
+title    = {{ fg = "{t['accent_bright']}" }}
 tbl_col  = {{ fg = "{t['accent']}" }}
-tbl_cell = {{ fg = "{t['on_accent']}", bg = "{t['accent_bright']}", bold = true }}
+tbl_cell = {{ fg = "{t['on_accent']}", bg = "{t['accent_bright']}" }}
 
 [notify]
 title_info  = {{ fg = "{t['green']}" }}
@@ -464,30 +464,30 @@ title_error = {{ fg = "{t['red']}" }}
 
 [pick]
 border   = {{ fg = "{t['accent']}" }}
-active   = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
+active   = {{ fg = "{t['on_accent']}", bg = "{t['accent']}" }}
 inactive = {{ fg = "{t['fg']}" }}
 
 [input]
 border   = {{ fg = "{t['accent']}" }}
-title    = {{ fg = "{t['accent_bright']}", bold = true }}
+title    = {{ fg = "{t['accent_bright']}" }}
 value    = {{ fg = "{t['fg']}" }}
 selected = {{ fg = "{t['on_accent']}", bg = "{t['accent']}" }}
 
 [cmp]
 border   = {{ fg = "{t['accent']}" }}
-active   = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
+active   = {{ fg = "{t['on_accent']}", bg = "{t['accent']}" }}
 inactive = {{ fg = "{t['fg']}" }}
 
 [tasks]
 border  = {{ fg = "{t['accent']}" }}
-title   = {{ fg = "{t['accent_bright']}", bold = true }}
-hovered = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
+title   = {{ fg = "{t['accent_bright']}" }}
+hovered = {{ fg = "{t['on_accent']}", bg = "{t['accent']}" }}
 
 [help]
 border  = {{ fg = "{t['accent']}" }}
-chord   = {{ fg = "{t['accent']}", bold = true }}
+chord   = {{ fg = "{t['accent']}" }}
 action  = {{ fg = "{t['fg']}" }}
-hovered = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
+hovered = {{ fg = "{t['on_accent']}", bg = "{t['accent']}" }}
 
 [filetype]
 rules = [
@@ -500,7 +500,7 @@ rules = [
 \t{{ url = "*", is = "exec",   fg = "{t['green']}" }},
 \t{{ url = "*", is = "dummy",  fg = "{t['fg']}", bg = "{t['red']}" }},
 \t{{ url = "*/", is = "dummy", fg = "{t['fg']}", bg = "{t['red']}" }},
-\t{{ url = "*/", fg = "{t['accent']}", bold = true }},
+\t{{ url = "*/", fg = "{t['accent']}" }},
 \t{{ url = "*",  fg = "{t['fg']}" }},
 ]
 """

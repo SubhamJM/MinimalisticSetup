@@ -1,5 +1,4 @@
-# Wallpaper
-output * bg ~/.config/sway/walls/caelus.png fill
+# Wallpaper is managed by awww-daemon (Super+w to pick from ~/Wallpapers)
 
 # Laptop display scaling
 output eDP-1 scale 1.2

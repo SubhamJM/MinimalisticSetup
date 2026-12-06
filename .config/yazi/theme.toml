@@ -1,10 +1,10 @@
 # Caelus Orange (Default) theme for Yazi
 
 [mgr]
-cwd = { fg = "#f4b585", bold = true }
+cwd = { fg = "#f4b585" }
 
-find_keyword  = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
-find_position = { fg = "#ef934d", bg = "reset", bold = true, italic = true }
+find_keyword  = { fg = "#0f0f0f", bg = "#ef934d" }
+find_position = { fg = "#ef934d", bg = "reset", italic = true }
 
 symlink_target = { fg = "#7ec9a3", italic = true }
 
@@ -13,29 +13,29 @@ marker_cut      = { fg = "#f16e65", bg = "#f16e65" }
 marker_marked   = { fg = "#71b4d6", bg = "#71b4d6" }
 marker_selected = { fg = "#ef934d", bg = "#ef934d" }
 
-count_copied   = { fg = "#0f0f0f", bg = "#7ec97e", bold = true }
-count_cut      = { fg = "#0f0f0f", bg = "#f16e65", bold = true }
-count_selected = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
+count_copied   = { fg = "#0f0f0f", bg = "#7ec97e" }
+count_cut      = { fg = "#0f0f0f", bg = "#f16e65" }
+count_selected = { fg = "#0f0f0f", bg = "#ef934d" }
 
 border_style = { fg = "#3b403c" }
 
 [tabs]
-active   = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
+active   = { fg = "#0f0f0f", bg = "#ef934d" }
 inactive = { fg = "#f4decd", bg = "#272a28" }
 
 [mode]
-normal_main = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
+normal_main = { fg = "#0f0f0f", bg = "#ef934d" }
 normal_alt  = { fg = "#ef934d", bg = "#272a28" }
 
-select_main = { fg = "#0f0f0f", bg = "#e28dc6", bold = true }
+select_main = { fg = "#0f0f0f", bg = "#e28dc6" }
 select_alt  = { fg = "#e28dc6", bg = "#272a28" }
 
-unset_main = { fg = "#0f0f0f", bg = "#f16e65", bold = true }
+unset_main = { fg = "#0f0f0f", bg = "#f16e65" }
 unset_alt  = { fg = "#f16e65", bg = "#272a28" }
 
 [indicator]
 parent  = { fg = "#f4decd", bg = "#272a28" }
-current = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
+current = { fg = "#0f0f0f", bg = "#ef934d" }
 preview = { underline = true }
 
 [status]
@@ -45,31 +45,31 @@ perm_read  = { fg = "#ef934d" }
 perm_write = { fg = "#f16e65" }
 perm_exec  = { fg = "#7ec9a3" }
 
-progress_label  = { fg = "#f4decd", bold = true }
+progress_label  = { fg = "#f4decd" }
 progress_normal = { fg = "#ef934d", bg = "#1e1f1e" }
 progress_error  = { fg = "#f16e65", bg = "#1e1f1e" }
 
 [which]
 border          = { fg = "#ef934d" }
 mask            = { bg = "#0f0f0f" }
-cand            = { fg = "#ef934d", bold = true }
+cand            = { fg = "#ef934d" }
 rest            = { fg = "#a89f91" }
 desc            = { fg = "#f4decd" }
 separator_style = { fg = "#3b403c" }
 
 [confirm]
 border  = { fg = "#ef934d" }
-title   = { fg = "#f4b585", bold = true }
+title   = { fg = "#f4b585" }
 body    = { fg = "#f4decd" }
 list    = { fg = "#d9cdb5" }
-btn_yes = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
+btn_yes = { fg = "#0f0f0f", bg = "#ef934d" }
 btn_no  = { fg = "#f4decd", bg = "#272a28" }
 
 [spot]
 border   = { fg = "#ef934d" }
-title    = { fg = "#f4b585", bold = true }
+title    = { fg = "#f4b585" }
 tbl_col  = { fg = "#ef934d" }
-tbl_cell = { fg = "#0f0f0f", bg = "#f4b585", bold = true }
+tbl_cell = { fg = "#0f0f0f", bg = "#f4b585" }
 
 [notify]
 title_info  = { fg = "#7ec97e" }
@@ -78,30 +78,30 @@ title_error = { fg = "#f16e65" }
 
 [pick]
 border   = { fg = "#ef934d" }
-active   = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
+active   = { fg = "#0f0f0f", bg = "#ef934d" }
 inactive = { fg = "#f4decd" }
 
 [input]
 border   = { fg = "#ef934d" }
-title    = { fg = "#f4b585", bold = true }
+title    = { fg = "#f4b585" }
 value    = { fg = "#f4decd" }
 selected = { fg = "#0f0f0f", bg = "#ef934d" }
 
 [cmp]
 border   = { fg = "#ef934d" }
-active   = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
+active   = { fg = "#0f0f0f", bg = "#ef934d" }
 inactive = { fg = "#f4decd" }
 
 [tasks]
 border  = { fg = "#ef934d" }
-title   = { fg = "#f4b585", bold = true }
-hovered = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
+title   = { fg = "#f4b585" }
+hovered = { fg = "#0f0f0f", bg = "#ef934d" }
 
 [help]
 border  = { fg = "#ef934d" }
-chord   = { fg = "#ef934d", bold = true }
+chord   = { fg = "#ef934d" }
 action  = { fg = "#f4decd" }
-hovered = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
+hovered = { fg = "#0f0f0f", bg = "#ef934d" }
 
 [filetype]
 rules = [
@@ -114,6 +114,6 @@ rules = [
 	{ url = "*", is = "exec",   fg = "#7ec97e" },
 	{ url = "*", is = "dummy",  fg = "#f4decd", bg = "#f16e65" },
 	{ url = "*/", is = "dummy", fg = "#f4decd", bg = "#f16e65" },
-	{ url = "*/", fg = "#ef934d", bold = true },
+	{ url = "*/", fg = "#ef934d" },
 	{ url = "*",  fg = "#f4decd" },
 ]
