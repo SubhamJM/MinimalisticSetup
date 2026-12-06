@@ -256,6 +256,7 @@ deploy_dotfiles() {
     themes.py
     maximize.py
     launch-single.sh
+    start-fsel-server.sh
     powermenu.sh
     launch-fsel.sh
     launch-clipboard.sh

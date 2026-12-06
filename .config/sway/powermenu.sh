@@ -3,9 +3,8 @@ set -euo pipefail
 
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 
-# Wait for foot to settle after fractional-scale configure, then enforce size & center
-sleep 0.06
-swaymsg '[app_id="power-menu"] border pixel 2, resize set 520 px 300 px, move position center' >/dev/null 2>&1 || true
+# Enforce size & center asynchronously after fractional-scale configure without delaying fsel
+(sleep 0.06; swaymsg '[app_id="power-menu"] border pixel 2, resize set 520 px 300 px, move position center' >/dev/null 2>&1 || true) &
 
 choice=$(
   printf "shutdown\nreboot\nsuspend\nhibernate\nlogout\n" |

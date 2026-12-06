@@ -2,6 +2,7 @@
 """Central theme switcher for Sway, foot, kitty, fsel, fzf, Yazi, Neovim, GTK, Qt6/Dolphin, LibreWolf, and Zen."""
 
 import configparser
+import html
 import json
 import os
 import re
@@ -970,6 +971,15 @@ def apply_theme(t: dict, reload_live: bool = True) -> None:
     if reload_live:
         subprocess.run(["swaymsg", "reload"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         subprocess.run(["pkill", "-USR1", "-x", "nvim"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["pkill", "-USR1", "-f", "/\\.config/sway/status\\.py$"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # Restart warm fsel kitty server so new popups pick up updated kitty-launcher.conf
+        subprocess.run(["pkill", "-f", "[k]itty -1 --instance-group fsel"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.Popen(
+            ["kitty", "-1", "--instance-group", "fsel", "--start-as=hidden", "-c", os.path.join(HOME, ".config/sway/kitty-launcher.conf")],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
 
 
 def cmd_list() -> None:
@@ -985,27 +995,65 @@ def cmd_preview(raw_item: str) -> None:
     t = resolve_theme(tid)
     if not t:
         return
-    reset = "\033[0m"
-    bold = "\033[1m"
-    fg_text = hex_to_ansi_fg(t["fg"])
-    fg_muted = hex_to_ansi_fg(t["muted"])
-    fg_acc = hex_to_ansi_fg(t["accent"])
+
+    active_id = read_active_id()
+    is_active = t["id"] == active_id
+
     swatches = [
         ("Accent", t["accent"]),
         ("Bright", t["accent_bright"]),
+        ("Alt", t["accent_alt"]),
         ("Deep BG", t["bg_deep"]),
         ("Surface", t["surface"]),
         ("Border", t["border"]),
         ("Text", t["fg"]),
+        ("Green", t["green"]),
+        ("Blue", t["blue"]),
+        ("Magenta", t["magenta"]),
+        ("Cyan", t["cyan"]),
+        ("Red", t["red"]),
+        ("Yellow", t["yellow"]),
+        ("Muted", t["muted"]),
     ]
-    print(f"  {bold}{fg_acc}{t['name']}{reset}  {fg_muted}({t['id']}){reset}\n")
-    bar = "  " + " ".join(f"{hex_to_ansi_bg(c)}      {reset}" for _, c in swatches)
-    print(bar)
-    print(bar)
-    labels = "  " + " ".join(f"{fg_text}{name:<6}{reset}" for name, _ in swatches)
-    print(labels)
-    codes = "  " + " ".join(f"{fg_muted}{c:<6}{reset}" for _, c in swatches)
-    print(codes)
+
+    width, height = 920, 224
+    cols = 7
+    pad_x = 24
+    gap_x = 14
+    card_w = (width - 2 * pad_x - (cols - 1) * gap_x) // cols
+    swatch_h = 34
+    font = "B612 Mono, JetBrainsMono Nerd Font, monospace"
+
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">',
+        f'  <rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="10" fill="{t["bg"]}" stroke="{t["border"]}" stroke-width="2"/>',
+        f'  <text x="{pad_x}" y="34" fill="{t["accent"]}" font-family="{font}" font-size="20" font-weight="bold">{html.escape(t["name"])}</text>',
+        f'  <text x="{width - pad_x}" y="33" text-anchor="end" fill="{t["muted"]}" font-family="{font}" font-size="14">{html.escape(t["id"])}</text>',
+    ]
+
+    if is_active:
+        parts.append(f'  <rect x="{pad_x}" y="44" width="68" height="20" rx="4" fill="{t["accent"]}"/>')
+        parts.append(f'  <text x="{pad_x + 34}" y="58" text-anchor="middle" fill="{t["on_accent"]}" font-family="{font}" font-size="11" font-weight="bold">ACTIVE</text>')
+    else:
+        parts.append(f'  <line x1="{pad_x}" y1="50" x2="{width - pad_x}" y2="50" stroke="{t["border"]}" stroke-width="1"/>')
+
+    for idx, (label, color) in enumerate(swatches):
+        row = idx // cols
+        col = idx % cols
+        x = pad_x + col * (card_w + gap_x)
+        y = 74 + row * 72
+        parts.append(
+            f'  <rect x="{x}" y="{y}" width="{card_w}" height="{swatch_h}" rx="6" fill="{color}" stroke="{t["border"]}" stroke-width="1"/>'
+        )
+        parts.append(
+            f'  <text x="{x + 2}" y="{y + swatch_h + 15}" fill="{t["fg"]}" font-family="{font}" font-size="12">{html.escape(label)}</text>'
+        )
+        parts.append(
+            f'  <text x="{x + 2}" y="{y + swatch_h + 29}" fill="{t["muted"]}" font-family="{font}" font-size="11">{html.escape(color)}</text>'
+        )
+
+    parts.append("</svg>")
+    sys.stdout.write("\n".join(parts))
 
 
 def main() -> None:
