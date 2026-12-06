@@ -1,0 +1,10 @@
+exec export QT_QPA_PLATFORMTHEME=qt6ct
+exec export XDG_CURRENT_DESKTOP=sway
+exec systemctl --user set-environment XDG_CURRENT_DESKTOP=sway QT_QPA_PLATFORMTHEME=qt6ct
+exec systemctl --user unset-environment QT_STYLE_OVERRIDE
+exec systemctl --user import-environment DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP
+exec systemctl --user start xdg-desktop-portal-wlr.service
+exec syncthing
+exec_always "pgrep -x autotiling >/dev/null || exec autotiling"
+exec_always "pkill -x wl-paste >/dev/null 2>&1 || true; wl-paste --type text --watch cliphist store & wl-paste --type image --watch cliphist store &"
+exec $term

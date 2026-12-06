@@ -1,0 +1,923 @@
+#!/usr/bin/env python3
+"""Central theme switcher for Sway, foot, kitty, fsel, fzf, Yazi, Neovim, GTK, Qt6/Dolphin, LibreWolf, and Zen."""
+
+import json
+import os
+import re
+import subprocess
+import sys
+
+HOME = os.path.expanduser("~")
+STATE_FILE = os.path.join(HOME, ".config/sway/current-theme.json")
+
+CAELUS_GREYS = {
+    "bg_deep": "#0f0f0f",
+    "bg": "#141514",
+    "surface": "#1e1f1e",
+    "elevated": "#272a28",
+    "border": "#3b403c",
+    "on_accent": "#0f0f0f",
+    "fg": "#f0f0f0",
+    "fg_soft": "#d4d4d4",
+    "muted": "#969696",
+}
+
+THEMES = {
+    "caelus": {
+        **CAELUS_GREYS,
+        "id": "caelus",
+        "name": "Caelus Orange (Default)",
+        "fg": "#f4decd",
+        "fg_soft": "#d9cdb5",
+        "muted": "#a89f91",
+        "accent": "#ef934d",
+        "accent_bright": "#f4b585",
+        "accent_alt": "#b56b34",
+        "green": "#7ec97e",
+        "green_bright": "#a4daa4",
+        "blue": "#71b4d6",
+        "blue_bright": "#b0d4e8",
+        "magenta": "#e28dc6",
+        "magenta_bright": "#ebadd6",
+        "cyan": "#7ec9a3",
+        "cyan_bright": "#abd4bf",
+        "red": "#f16e65",
+        "red_bright": "#ef968f",
+        "yellow": "#ef934d",
+        "yellow_bright": "#f4b585",
+    },
+    "sky-blue": {
+        **CAELUS_GREYS,
+        "id": "sky-blue",
+        "name": "Sky Blue",
+        "accent": "#5cc4f5",
+        "accent_bright": "#96daf9",
+        "accent_alt": "#358bb5",
+        "green": "#72d49b",
+        "green_bright": "#9fe3bc",
+        "blue": "#5cc4f5",
+        "blue_bright": "#96daf9",
+        "magenta": "#b799f2",
+        "magenta_bright": "#d1bff7",
+        "cyan": "#68d8d6",
+        "cyan_bright": "#9de6e5",
+        "red": "#f07178",
+        "red_bright": "#f59ca1",
+        "yellow": "#ebd07a",
+        "yellow_bright": "#f2e0a4",
+    },
+    "light-purple": {
+        **CAELUS_GREYS,
+        "id": "light-purple",
+        "name": "Light Purple",
+        "accent": "#c69eff",
+        "accent_bright": "#dec7ff",
+        "accent_alt": "#8e66cc",
+        "green": "#89d6a3",
+        "green_bright": "#b0e4c1",
+        "blue": "#8eb8f5",
+        "blue_bright": "#b7d2f9",
+        "magenta": "#c69eff",
+        "magenta_bright": "#dec7ff",
+        "cyan": "#8cd6d0",
+        "cyan_bright": "#b5e5e1",
+        "red": "#f07c92",
+        "red_bright": "#f5a6b5",
+        "yellow": "#e8c488",
+        "yellow_bright": "#f0d8af",
+    },
+    "crimson-maroon": {
+        **CAELUS_GREYS,
+        "id": "crimson-maroon",
+        "name": "Crimson Maroon",
+        "accent": "#d93b55",
+        "accent_bright": "#ef7287",
+        "accent_alt": "#8f2033",
+        "green": "#85c78f",
+        "green_bright": "#addbb4",
+        "blue": "#7ea8d6",
+        "blue_bright": "#abc7e5",
+        "magenta": "#d96b94",
+        "magenta_bright": "#e89cb8",
+        "cyan": "#7bc2b5",
+        "cyan_bright": "#a8d8cf",
+        "red": "#d93b55",
+        "red_bright": "#ef7287",
+        "yellow": "#e39c64",
+        "yellow_bright": "#edb991",
+    },
+    "monochrome": {
+        **CAELUS_GREYS,
+        "id": "monochrome",
+        "name": "Monochrome (Black & White)",
+        "fg": "#f2f2f2",
+        "fg_soft": "#d4d4d4",
+        "muted": "#8a8a8a",
+        "accent": "#ededed",
+        "accent_bright": "#ffffff",
+        "accent_alt": "#a8a8a8",
+        "green": "#dcdcdc",
+        "green_bright": "#f2f2f2",
+        "blue": "#c4c4c4",
+        "blue_bright": "#e4e4e4",
+        "magenta": "#b5b5b5",
+        "magenta_bright": "#d8d8d8",
+        "cyan": "#cfcfcf",
+        "cyan_bright": "#ebebeb",
+        "red": "#9e9e9e",
+        "red_bright": "#c8c8c8",
+        "yellow": "#f2f2f2",
+        "yellow_bright": "#ffffff",
+    },
+    "light-green": {
+        **CAELUS_GREYS,
+        "id": "light-green",
+        "name": "Light Green",
+        "accent": "#82e39a",
+        "accent_bright": "#b2f0c1",
+        "accent_alt": "#4da665",
+        "green": "#82e39a",
+        "green_bright": "#b2f0c1",
+        "blue": "#74c2d9",
+        "blue_bright": "#a4d9e8",
+        "magenta": "#d494c8",
+        "magenta_bright": "#e4b8dc",
+        "cyan": "#74dec2",
+        "cyan_bright": "#a5ebd9",
+        "red": "#eb7575",
+        "red_bright": "#f2a4a4",
+        "yellow": "#d7de7e",
+        "yellow_bright": "#e7eba8",
+    },
+}
+
+THEME_ORDER = [
+    "caelus",
+    "sky-blue",
+    "light-purple",
+    "crimson-maroon",
+    "monochrome",
+    "light-green",
+]
+
+
+def hex_to_rgb(h: str) -> str:
+    h = h.lstrip("#")
+    return f"{int(h[0:2], 16)},{int(h[2:4], 16)},{int(h[4:6], 16)}"
+
+
+def hex_to_argb(h: str) -> str:
+    return f"#ff{h.lstrip('#')}"
+
+
+def hex_to_ansi_fg(h: str) -> str:
+    h = h.lstrip("#")
+    return f"\033[38;2;{int(h[0:2], 16)};{int(h[2:4], 16)};{int(h[4:6], 16)}m"
+
+
+def hex_to_ansi_bg(h: str) -> str:
+    h = h.lstrip("#")
+    return f"\033[48;2;{int(h[0:2], 16)};{int(h[2:4], 16)};{int(h[4:6], 16)}m"
+
+
+def read_active_id() -> str:
+    try:
+        with open(STATE_FILE, encoding="utf-8") as f:
+            return json.load(f).get("id", "caelus")
+    except Exception:
+        return "caelus"
+
+
+def resolve_theme(query: str) -> dict | None:
+    q = query.strip()
+    if q in THEMES:
+        return THEMES[q]
+    q_clean = re.sub(r"\s*\[active\]\s*$", "", q, flags=re.IGNORECASE)
+    for tid in THEME_ORDER:
+        t = THEMES[tid]
+        if q_clean.lower() in (tid.lower(), t["name"].lower()):
+            return t
+    return None
+
+
+def write_text(path: str, content: str) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+
+
+def update_sway_visuals(t: dict) -> None:
+    path = os.path.join(HOME, ".config/sway/visuals")
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+
+    bar_colors = (
+        "  colors {\n"
+        "    background #141514\n"
+        f"    statusline {t['accent']}\n"
+        f"    separator {t['accent']}\n"
+        "    focused_background #1e1f1e\n"
+        f"    focused_statusline {t['accent']}\n"
+        f"    focused_separator {t['accent']}\n"
+        f"    focused_workspace {t['accent']} {t['accent']} #141514\n"
+        f"    active_workspace {t['green']} {t['green']} #141514\n"
+        "    inactive_workspace #3b403c #3b403c #f4decd\n"
+        f"    urgent_workspace {t['red']} {t['red']} #141514\n"
+        f"    binding_mode {t['blue']} {t['blue']} #141514\n"
+        "  }"
+    )
+    text = re.sub(r"  colors \{.*?\n  \}", bar_colors, text, count=1, flags=re.DOTALL)
+
+    client_block = (
+        f"client.focused            {t['accent']} {t['bg']} {t['fg']} {t['accent']} {t['accent']}\n"
+        f"client.focused_inactive   {t['surface']} {t['bg']} {t['fg']} {t['surface']} {t['surface']}\n"
+        f"client.unfocused          {t['surface']} {t['bg']} {t['fg']} {t['surface']} {t['surface']}\n"
+        f"client.urgent             {t['red']} {t['bg']} {t['fg']} {t['red']} {t['red']}\n"
+        f"client.placeholder        {t['surface']} {t['bg']} {t['fg']} {t['surface']} {t['surface']}"
+    )
+    text = re.sub(
+        r"client\.focused\b.*?client\.placeholder[^\n]*",
+        client_block,
+        text,
+        count=1,
+        flags=re.DOTALL,
+    )
+    write_text(path, text)
+
+
+def update_foot(t: dict) -> None:
+    path = os.path.join(HOME, ".config/foot/foot.ini")
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+
+    colors_section = (
+        "[colors-dark]\n"
+        "alpha=1\n"
+        f"background={t['bg_deep'].lstrip('#')}\n"
+        f"foreground={t['fg'].lstrip('#')}\n\n"
+        "# black\n"
+        f"regular0 = {t['surface'].lstrip('#')}\n"
+        f"bright0  = {t['border'].lstrip('#')}\n\n"
+        "# red\n"
+        f"regular1 = {t['red'].lstrip('#')}\n"
+        f"bright1  = {t['red_bright'].lstrip('#')}\n\n"
+        "# green\n"
+        f"regular2 = {t['green'].lstrip('#')}\n"
+        f"bright2  = {t['green_bright'].lstrip('#')}\n\n"
+        "# yellow\n"
+        f"regular3 = {t['yellow'].lstrip('#')}\n"
+        f"bright3  = {t['yellow_bright'].lstrip('#')}\n\n"
+        "# blue\n"
+        f"regular4 = {t['blue'].lstrip('#')}\n"
+        f"bright4  = {t['blue_bright'].lstrip('#')}\n\n"
+        "# magenta\n"
+        f"regular5 = {t['magenta'].lstrip('#')}\n"
+        f"bright5  = {t['magenta_bright'].lstrip('#')}\n\n"
+        "# cyan\n"
+        f"regular6 = {t['cyan'].lstrip('#')}\n"
+        f"bright6  = {t['cyan_bright'].lstrip('#')}\n\n"
+        "# white\n"
+        f"regular7 = {t['fg_soft'].lstrip('#')}\n"
+        f"bright7  = {t['fg'].lstrip('#')}\n"
+    )
+    text = re.sub(r"\[colors-dark\].*", colors_section, text, count=1, flags=re.DOTALL)
+    write_text(path, text)
+
+
+def update_kitty_launcher(t: dict) -> None:
+    path = os.path.join(HOME, ".config/sway/kitty-launcher.conf")
+    content = (
+        "# Minimal Kitty config used for fsel app/clipboard/theme popups\n"
+        "font_family      B612 Mono\n"
+        "font_size        10.0\n\n"
+        f"background        {t['bg_deep']}\n"
+        f"foreground        {t['fg']}\n"
+        f"cursor            {t['accent']}\n"
+        f"cursor_text_color {t['on_accent']}\n\n"
+        f"color0  {t['surface']}\n"
+        f"color8  {t['border']}\n"
+        f"color1  {t['red']}\n"
+        f"color9  {t['red_bright']}\n"
+        f"color2  {t['green']}\n"
+        f"color10 {t['green_bright']}\n"
+        f"color3  {t['yellow']}\n"
+        f"color11 {t['yellow_bright']}\n"
+        f"color4  {t['blue']}\n"
+        f"color12 {t['blue_bright']}\n"
+        f"color5  {t['magenta']}\n"
+        f"color13 {t['magenta_bright']}\n"
+        f"color6  {t['cyan']}\n"
+        f"color14 {t['cyan_bright']}\n"
+        f"color7  {t['fg_soft']}\n"
+        f"color15 {t['fg']}\n\n"
+        "window_padding_width    8\n"
+        "remember_window_size    no\n"
+        "initial_window_width    1040\n"
+        "initial_window_height   660\n"
+        "confirm_os_window_close 0\n"
+        "hide_window_decorations yes\n"
+        "enable_audio_bell       no\n"
+    )
+    write_text(path, content)
+
+
+def update_fsel(t: dict) -> None:
+    path = os.path.join(HOME, ".config/fsel/config.toml")
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+
+    replacements = {
+        "highlight_color": t["accent"],
+        "main_border_color": t["accent"],
+        "apps_border_color": t["border"],
+        "input_border_color": t["accent"],
+        "main_text_color": t["fg"],
+        "apps_text_color": t["fg_soft"],
+        "input_text_color": t["fg"],
+        "header_title_color": t["accent_bright"],
+    }
+    for key, val in replacements.items():
+        text = re.sub(
+            rf'^({key}\s*=\s*)"[^"]*"',
+            rf'\1"{val}"',
+            text,
+            flags=re.MULTILINE,
+        )
+    write_text(path, text)
+
+
+def update_yazi(t: dict) -> None:
+    path = os.path.join(HOME, ".config/yazi/theme.toml")
+    content = f"""# {t['name']} theme for Yazi
+
+[mgr]
+cwd = {{ fg = "{t['accent_bright']}", bold = true }}
+
+find_keyword  = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
+find_position = {{ fg = "{t['accent']}", bg = "reset", bold = true, italic = true }}
+
+symlink_target = {{ fg = "{t['cyan']}", italic = true }}
+
+marker_copied   = {{ fg = "{t['green']}", bg = "{t['green']}" }}
+marker_cut      = {{ fg = "{t['red']}", bg = "{t['red']}" }}
+marker_marked   = {{ fg = "{t['blue']}", bg = "{t['blue']}" }}
+marker_selected = {{ fg = "{t['accent']}", bg = "{t['accent']}" }}
+
+count_copied   = {{ fg = "{t['on_accent']}", bg = "{t['green']}", bold = true }}
+count_cut      = {{ fg = "{t['on_accent']}", bg = "{t['red']}", bold = true }}
+count_selected = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
+
+border_style = {{ fg = "{t['border']}" }}
+
+[tabs]
+active   = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
+inactive = {{ fg = "{t['fg']}", bg = "{t['elevated']}" }}
+
+[mode]
+normal_main = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
+normal_alt  = {{ fg = "{t['accent']}", bg = "{t['elevated']}" }}
+
+select_main = {{ fg = "{t['on_accent']}", bg = "{t['magenta']}", bold = true }}
+select_alt  = {{ fg = "{t['magenta']}", bg = "{t['elevated']}" }}
+
+unset_main = {{ fg = "{t['on_accent']}", bg = "{t['red']}", bold = true }}
+unset_alt  = {{ fg = "{t['red']}", bg = "{t['elevated']}" }}
+
+[indicator]
+parent  = {{ fg = "{t['fg']}", bg = "{t['elevated']}" }}
+current = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
+preview = {{ underline = true }}
+
+[status]
+perm_sep   = {{ fg = "{t['border']}" }}
+perm_type  = {{ fg = "{t['green']}" }}
+perm_read  = {{ fg = "{t['accent']}" }}
+perm_write = {{ fg = "{t['red']}" }}
+perm_exec  = {{ fg = "{t['cyan']}" }}
+
+progress_label  = {{ fg = "{t['fg']}", bold = true }}
+progress_normal = {{ fg = "{t['accent']}", bg = "{t['surface']}" }}
+progress_error  = {{ fg = "{t['red']}", bg = "{t['surface']}" }}
+
+[which]
+border          = {{ fg = "{t['accent']}" }}
+mask            = {{ bg = "{t['bg_deep']}" }}
+cand            = {{ fg = "{t['accent']}", bold = true }}
+rest            = {{ fg = "{t['muted']}" }}
+desc            = {{ fg = "{t['fg']}" }}
+separator_style = {{ fg = "{t['border']}" }}
+
+[confirm]
+border  = {{ fg = "{t['accent']}" }}
+title   = {{ fg = "{t['accent_bright']}", bold = true }}
+body    = {{ fg = "{t['fg']}" }}
+list    = {{ fg = "{t['fg_soft']}" }}
+btn_yes = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
+btn_no  = {{ fg = "{t['fg']}", bg = "{t['elevated']}" }}
+
+[spot]
+border   = {{ fg = "{t['accent']}" }}
+title    = {{ fg = "{t['accent_bright']}", bold = true }}
+tbl_col  = {{ fg = "{t['accent']}" }}
+tbl_cell = {{ fg = "{t['on_accent']}", bg = "{t['accent_bright']}", bold = true }}
+
+[notify]
+title_info  = {{ fg = "{t['green']}" }}
+title_warn  = {{ fg = "{t['accent']}" }}
+title_error = {{ fg = "{t['red']}" }}
+
+[pick]
+border   = {{ fg = "{t['accent']}" }}
+active   = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
+inactive = {{ fg = "{t['fg']}" }}
+
+[input]
+border   = {{ fg = "{t['accent']}" }}
+title    = {{ fg = "{t['accent_bright']}", bold = true }}
+value    = {{ fg = "{t['fg']}" }}
+selected = {{ fg = "{t['on_accent']}", bg = "{t['accent']}" }}
+
+[cmp]
+border   = {{ fg = "{t['accent']}" }}
+active   = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
+inactive = {{ fg = "{t['fg']}" }}
+
+[tasks]
+border  = {{ fg = "{t['accent']}" }}
+title   = {{ fg = "{t['accent_bright']}", bold = true }}
+hovered = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
+
+[help]
+border  = {{ fg = "{t['accent']}" }}
+chord   = {{ fg = "{t['accent']}", bold = true }}
+action  = {{ fg = "{t['fg']}" }}
+hovered = {{ fg = "{t['on_accent']}", bg = "{t['accent']}", bold = true }}
+
+[filetype]
+rules = [
+\t{{ mime = "image/*", fg = "{t['accent_bright']}" }},
+\t{{ mime = "{{audio,video}}/*", fg = "{t['magenta']}" }},
+\t{{ mime = "application/{{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}}", fg = "{t['red']}" }},
+\t{{ mime = "application/{{pdf,doc,rtf}}", fg = "{t['cyan']}" }},
+\t{{ mime = "vfs/{{absent,stale}}", fg = "{t['muted']}" }},
+\t{{ url = "*", is = "orphan", fg = "{t['fg']}", bg = "{t['red']}" }},
+\t{{ url = "*", is = "exec",   fg = "{t['green']}" }},
+\t{{ url = "*", is = "dummy",  fg = "{t['fg']}", bg = "{t['red']}" }},
+\t{{ url = "*/", is = "dummy", fg = "{t['fg']}", bg = "{t['red']}" }},
+\t{{ url = "*/", fg = "{t['accent']}", bold = true }},
+\t{{ url = "*",  fg = "{t['fg']}" }},
+]
+"""
+    write_text(path, content)
+
+
+def update_gtk(t: dict) -> None:
+    gtk3 = f"""/* {t['name']} theme overrides for GTK3 */
+@define-color accent_color {t['accent']};
+@define-color accent_bg_color {t['accent']};
+@define-color accent_fg_color {t['on_accent']};
+@define-color theme_bg_color {t['surface']};
+@define-color theme_base_color {t['bg']};
+@define-color theme_fg_color {t['fg']};
+@define-color theme_text_color {t['fg']};
+@define-color theme_selected_bg_color {t['accent']};
+@define-color theme_selected_fg_color {t['on_accent']};
+
+window, dialog, .background {{
+  background-color: {t['surface']};
+  color: {t['fg']};
+}}
+
+headerbar, menubar, .titlebar {{
+  background-color: {t['bg_deep']};
+  color: {t['fg']};
+  border-color: {t['border']};
+}}
+
+selection, *:selected,
+treeview.view:selected, row:selected,
+modelbutton:hover, menuitem:hover {{
+  background-color: {t['accent']};
+  color: {t['on_accent']};
+}}
+
+entry:focus, textview:focus, spinbutton:focus {{
+  border-color: {t['accent']};
+}}
+
+button.suggested-action, switch:checked slider,
+check:checked, radio:checked, progressbar progress, scale highlight {{
+  background-color: {t['accent']};
+  border-color: {t['accent']};
+  color: {t['on_accent']};
+}}
+"""
+    write_text(os.path.join(HOME, ".config/gtk-3.0/gtk.css"), gtk3)
+
+    gtk4 = f"""/* {t['name']} palette for GTK4 / libadwaita */
+@define-color accent_color {t['accent']};
+@define-color accent_bg_color {t['accent']};
+@define-color accent_fg_color {t['on_accent']};
+
+@define-color destructive_color {t['red']};
+@define-color destructive_bg_color {t['red']};
+@define-color destructive_fg_color {t['on_accent']};
+
+@define-color success_color {t['green']};
+@define-color success_bg_color {t['green']};
+@define-color success_fg_color {t['on_accent']};
+
+@define-color warning_color {t['accent']};
+@define-color warning_bg_color {t['accent']};
+@define-color warning_fg_color {t['on_accent']};
+
+@define-color error_color {t['red']};
+@define-color error_bg_color {t['red']};
+@define-color error_fg_color {t['on_accent']};
+
+@define-color window_bg_color {t['surface']};
+@define-color window_fg_color {t['fg']};
+
+@define-color view_bg_color {t['bg']};
+@define-color view_fg_color {t['fg']};
+
+@define-color headerbar_bg_color {t['bg_deep']};
+@define-color headerbar_fg_color {t['fg']};
+@define-color headerbar_border_color {t['border']};
+@define-color headerbar_backdrop_color {t['bg']};
+@define-color headerbar_shade_color rgba(0, 0, 0, 0.36);
+
+@define-color card_bg_color {t['elevated']};
+@define-color card_fg_color {t['fg']};
+@define-color card_shade_color rgba(0, 0, 0, 0.36);
+
+@define-color dialog_bg_color {t['surface']};
+@define-color dialog_fg_color {t['fg']};
+
+@define-color popover_bg_color {t['surface']};
+@define-color popover_fg_color {t['fg']};
+
+@define-color sidebar_bg_color {t['bg']};
+@define-color sidebar_fg_color {t['fg_soft']};
+@define-color sidebar_backdrop_color {t['bg']};
+@define-color sidebar_shade_color rgba(0, 0, 0, 0.36);
+
+@define-color shade_color rgba(0, 0, 0, 0.36);
+@define-color scrollbar_outline_color rgba(0, 0, 0, 0.5);
+"""
+    write_text(os.path.join(HOME, ".config/gtk-4.0/gtk.css"), gtk4)
+
+
+def update_qt_and_kde(t: dict) -> None:
+    fg = hex_to_argb(t["fg"])
+    muted = hex_to_argb(t["muted"])
+    btn = hex_to_argb(t["elevated"])
+    light = hex_to_argb(t["border"])
+    dark = hex_to_argb(t["bg"])
+    mid = hex_to_argb(t["surface"])
+    window = hex_to_argb(t["surface"])
+    shadow = hex_to_argb(t["bg_deep"])
+    accent = hex_to_argb(t["accent"])
+    accent_alt = hex_to_argb(t["accent_alt"])
+    on_accent = hex_to_argb(t["on_accent"])
+    link = hex_to_argb(t["blue"])
+    visited = hex_to_argb(t["magenta"])
+
+    qt6_colors = (
+        "[ColorScheme]\n"
+        f"active_colors={fg}, {btn}, {light}, {light}, {dark}, {mid}, {fg}, {fg}, {fg}, {dark}, {window}, {shadow}, {accent}, {on_accent}, {link}, {visited}, {window}, {fg}, {btn}, {fg}, #80{t['fg'].lstrip('#')}\n"
+        f"disabled_colors={muted}, {btn}, {light}, {light}, {dark}, {mid}, {muted}, {fg}, {muted}, {dark}, {window}, {shadow}, {light}, {muted}, {link}, {visited}, {window}, {fg}, {btn}, {fg}, #80{t['muted'].lstrip('#')}\n"
+        f"inactive_colors={fg}, {btn}, {light}, {light}, {dark}, {mid}, {fg}, {fg}, {fg}, {dark}, {window}, {shadow}, {accent_alt}, {fg}, {link}, {visited}, {window}, {fg}, {btn}, {fg}, #80{t['fg'].lstrip('#')}\n"
+    )
+    write_text(os.path.join(HOME, ".config/qt6ct/colors/caelus.conf"), qt6_colors)
+
+    rgb_fg = hex_to_rgb(t["fg"])
+    rgb_muted = hex_to_rgb(t["muted"])
+    rgb_bg = hex_to_rgb(t["bg"])
+    rgb_deep = hex_to_rgb(t["bg_deep"])
+    rgb_surface = hex_to_rgb(t["surface"])
+    rgb_elevated = hex_to_rgb(t["elevated"])
+    rgb_accent = hex_to_rgb(t["accent"])
+    rgb_bright = hex_to_rgb(t["accent_bright"])
+    rgb_alt = hex_to_rgb(t["accent_alt"])
+    rgb_on = hex_to_rgb(t["on_accent"])
+    rgb_link = hex_to_rgb(t["blue"])
+    rgb_green = hex_to_rgb(t["green"])
+    rgb_red = hex_to_rgb(t["red"])
+    rgb_vis = hex_to_rgb(t["magenta"])
+
+    def color_block(section: str, bg_norm: str, bg_alt: str, fg_norm: str = rgb_fg) -> str:
+        return (
+            f"[{section}]\n"
+            f"BackgroundAlternate={bg_alt}\n"
+            f"BackgroundNormal={bg_norm}\n"
+            f"DecorationFocus={rgb_accent}\n"
+            f"DecorationHover={rgb_accent}\n"
+            f"ForegroundActive={rgb_accent}\n"
+            f"ForegroundInactive={rgb_muted}\n"
+            f"ForegroundLink={rgb_link}\n"
+            f"ForegroundNegative={rgb_red}\n"
+            f"ForegroundNeutral={rgb_accent}\n"
+            f"ForegroundNormal={fg_norm}\n"
+            f"ForegroundPositive={rgb_green}\n"
+            f"ForegroundVisited={rgb_vis}\n\n"
+        )
+
+    kde_palette = (
+        "[ColorEffects:Disabled]\n"
+        "Color=56,56,56\nColorAmount=0\nColorEffect=0\n"
+        "ContrastAmount=0.65\nContrastEffect=1\nIntensityAmount=0.1\nIntensityEffect=2\n\n"
+        "[ColorEffects:Inactive]\n"
+        "ChangeSelectionColor=true\nColor=112,111,110\nColorAmount=0.025\nColorEffect=2\n"
+        "ContrastAmount=0.1\nContrastEffect=2\nEnable=false\nIntensityAmount=0\nIntensityEffect=0\n\n"
+        + color_block("Colors:Button", rgb_elevated, rgb_alt)
+        + color_block("Colors:Complementary", rgb_surface, rgb_alt)
+        + color_block("Colors:Header", rgb_elevated, rgb_surface)
+        + color_block("Colors:Header][Inactive", rgb_surface, rgb_elevated)
+        + color_block("Colors:Selection", rgb_accent, rgb_alt, rgb_on)
+        + color_block("Colors:Tooltip", rgb_elevated, rgb_surface)
+        + color_block("Colors:View", rgb_bg, rgb_surface)
+        + color_block("Colors:Window", rgb_surface, rgb_elevated)
+    )
+
+    color_scheme_file = (
+        kde_palette
+        + f"[General]\nColorScheme=CaelusDark\nName={t['name']}\nshadeSortColumn=true\n\n"
+        + "[KDE]\ncontrast=4\n\n"
+        + f"[WM]\nactiveBackground={rgb_bg}\nactiveBlend={rgb_fg}\nactiveForeground={rgb_fg}\n"
+        + f"inactiveBackground={rgb_surface}\ninactiveBlend={rgb_muted}\ninactiveForeground={rgb_muted}\n"
+    )
+    write_text(os.path.join(HOME, ".local/share/color-schemes/CaelusDark.colors"), color_scheme_file)
+
+    kdeglobals = (
+        kde_palette
+        + "[General]\nColorScheme=CaelusDark\nshadeSortColumn=true\n\n"
+        + "[Icons]\nTheme=breeze-dark\n\n"
+        + "[KDE]\nAnimationDurationFactor=0.25\ncontrast=4\nwidgetStyle=Breeze\n"
+    )
+    write_text(os.path.join(HOME, ".config/kdeglobals"), kdeglobals)
+
+
+def find_mozilla_profiles(base_dirs: list[str]) -> list[str]:
+    """Find active/existing profile directories under Mozilla-style config roots."""
+    found: list[str] = []
+    for base in base_dirs:
+        if not os.path.isdir(base):
+            continue
+        installs_ini = os.path.join(base, "installs.ini")
+        if os.path.isfile(installs_ini):
+            with open(installs_ini, encoding="utf-8", errors="ignore") as f:
+                for line in f:
+                    if line.startswith("Default="):
+                        rel = line.split("=", 1)[1].strip()
+                        p = rel if os.path.isabs(rel) else os.path.join(base, rel)
+                        if os.path.isdir(p) and p not in found:
+                            found.append(p)
+        profiles_ini = os.path.join(base, "profiles.ini")
+        if os.path.isfile(profiles_ini):
+            with open(profiles_ini, encoding="utf-8", errors="ignore") as f:
+                for line in f:
+                    if line.startswith("Path="):
+                        rel = line.split("=", 1)[1].strip()
+                        p = rel if os.path.isabs(rel) else os.path.join(base, rel)
+                        if os.path.isdir(p) and p not in found:
+                            found.append(p)
+    return found
+
+
+def update_browsers(t: dict) -> None:
+    # LibreWolf (supports both XDG ~/.config/librewolf/librewolf and legacy ~/.librewolf)
+    lw_profiles = find_mozilla_profiles(
+        [
+            os.path.join(HOME, ".config/librewolf/librewolf"),
+            os.path.join(HOME, ".librewolf"),
+        ]
+    )
+    for lw_profile in lw_profiles:
+        lw_chrome_dir = os.path.join(lw_profile, "chrome")
+        os.makedirs(lw_chrome_dir, exist_ok=True)
+        uc_path = os.path.join(lw_chrome_dir, "userChrome.css")
+        if os.path.exists(uc_path):
+            with open(uc_path, encoding="utf-8") as f:
+                uc = f.read()
+            var_block = (
+                ":root {\n"
+                f"  --caelus-bg-deep: {t['bg_deep']};\n"
+                f"  --caelus-bg: {t['bg']};\n"
+                f"  --caelus-surface: {t['surface']};\n"
+                f"  --caelus-elevated: {t['elevated']};\n"
+                f"  --caelus-border: {t['border']};\n"
+                f"  --caelus-fg: {t['fg']};\n"
+                f"  --caelus-fg-muted: {t['muted']};\n"
+                f"  --caelus-orange: {t['accent']};\n"
+                f"  --caelus-orange-bright: {t['accent_bright']};"
+            )
+            uc = re.sub(
+                r":root \{\n(?:  --caelus-[^\n]+\n)+",
+                var_block + "\n",
+                uc,
+                count=1,
+            )
+            write_text(uc_path, uc)
+
+        ucontent = f"""/* {t['name']} theme for LibreWolf internal pages */
+@-moz-document url-prefix("about:") {{
+  :root {{
+    --in-content-page-background: {t['bg']} !important;
+    --in-content-page-color: {t['fg']} !important;
+    --in-content-box-background: {t['surface']} !important;
+    --in-content-box-background-odd: {t['surface']} !important;
+    --in-content-box-border-color: {t['border']} !important;
+    --in-content-button-background: {t['elevated']} !important;
+    --in-content-button-background-hover: {t['border']} !important;
+    --in-content-primary-button-background: {t['accent']} !important;
+    --in-content-primary-button-background-hover: {t['accent_bright']} !important;
+    --in-content-primary-button-text-color: {t['on_accent']} !important;
+    --in-content-link-color: {t['accent']} !important;
+    --in-content-link-color-hover: {t['accent_bright']} !important;
+    --in-content-accent-color: {t['accent']} !important;
+    --in-content-focus-outline-color: {t['accent']} !important;
+    --newtab-background-color: {t['bg']} !important;
+    --newtab-background-color-secondary: {t['surface']} !important;
+    --newtab-text-primary-color: {t['fg']} !important;
+    --newtab-primary-action-background: {t['accent']} !important;
+  }}
+
+  body {{
+    background-color: {t['bg']} !important;
+    color: {t['fg']} !important;
+    font-family: "B612", sans-serif !important;
+  }}
+}}
+"""
+        write_text(os.path.join(lw_chrome_dir, "userContent.css"), ucontent)
+
+    # Zen Browser
+    zen_profiles = find_mozilla_profiles(
+        [
+            os.path.join(HOME, ".config/zen"),
+            os.path.join(HOME, ".zen"),
+        ]
+    )
+    for zen_profile in zen_profiles:
+        zen_user_js = (
+            'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);\n'
+            'user_pref("browser.theme.toolbar-theme", 0);\n'
+            'user_pref("browser.theme.content-theme", 0);\n'
+            'user_pref("ui.systemUsesDarkTheme", 1);\n'
+            'user_pref("layout.css.prefers-color-scheme.content-override", 0);\n'
+            f'user_pref("zen.theme.accent-color", "{t["accent"]}");\n'
+        )
+        write_text(os.path.join(zen_profile, "user.js"), zen_user_js)
+
+        zen_chrome = f"""/* {t['name']} color theme for Zen Browser */
+:root {{
+  --zen-primary-color: {t['accent']} !important;
+  --zen-colors-primary: {t['bg']} !important;
+  --zen-colors-secondary: {t['surface']} !important;
+  --zen-colors-tertiary: {t['bg_deep']} !important;
+  --zen-colors-border: {t['border']} !important;
+  --zen-colors-input-bg: {t['surface']} !important;
+  --zen-colors-hover-bg: {t['elevated']} !important;
+  --zen-appcontent-border: 1px solid {t['border']} !important;
+  --lwt-accent-color: {t['bg_deep']} !important;
+  --lwt-text-color: {t['fg']} !important;
+  --toolbar-bgcolor: {t['bg_deep']} !important;
+  --toolbar-color: {t['fg']} !important;
+  --toolbar-field-background-color: {t['bg']} !important;
+  --toolbar-field-color: {t['fg']} !important;
+  --toolbar-field-border-color: {t['border']} !important;
+  --toolbar-field-focus-background-color: {t['bg_deep']} !important;
+  --toolbar-field-focus-color: {t['fg']} !important;
+  --lwt-toolbar-field-highlight: {t['accent']} !important;
+  --lwt-toolbar-field-highlight-text: {t['on_accent']} !important;
+  --focus-outline-color: {t['accent']} !important;
+  --toolbarbutton-icon-fill: {t['fg']} !important;
+  --toolbarbutton-hover-background: {t['elevated']} !important;
+  --arrowpanel-background: {t['surface']} !important;
+  --arrowpanel-color: {t['fg']} !important;
+  --arrowpanel-border-color: {t['border']} !important;
+}}
+
+#urlbar[focused="true"] > #urlbar-background {{
+  border-color: {t['accent']} !important;
+}}
+
+.tabbrowser-tab[selected="true"] .tab-background {{
+  border: 1px solid {t['accent']} !important;
+}}
+"""
+        write_text(os.path.join(zen_profile, "chrome/userChrome.css"), zen_chrome)
+
+        zen_ucontent = f"""/* {t['name']} theme for Zen internal pages */
+@-moz-document url-prefix("about:") {{
+  :root {{
+    --in-content-page-background: {t['bg']} !important;
+    --in-content-page-color: {t['fg']} !important;
+    --in-content-box-background: {t['surface']} !important;
+    --in-content-box-background-odd: {t['surface']} !important;
+    --in-content-box-border-color: {t['border']} !important;
+    --in-content-button-background: {t['elevated']} !important;
+    --in-content-button-background-hover: {t['border']} !important;
+    --in-content-primary-button-background: {t['accent']} !important;
+    --in-content-primary-button-background-hover: {t['accent_bright']} !important;
+    --in-content-primary-button-text-color: {t['on_accent']} !important;
+    --in-content-link-color: {t['accent']} !important;
+    --in-content-link-color-hover: {t['accent_bright']} !important;
+    --in-content-accent-color: {t['accent']} !important;
+    --in-content-focus-outline-color: {t['accent']} !important;
+    --zen-about-primary-background: {t['bg']} !important;
+    --zen-about-primary-color: {t['accent']} !important;
+    --zen-about-text-color: {t['fg']} !important;
+    --zen-about-link-color: {t['accent']} !important;
+  }}
+}}
+"""
+        write_text(os.path.join(zen_profile, "chrome/userContent.css"), zen_ucontent)
+
+
+def apply_theme(t: dict, reload_live: bool = True) -> None:
+    write_text(STATE_FILE, json.dumps(t, indent=2) + "\n")
+    write_text(os.path.join(HOME, ".local/state/nvim/active_colorscheme"), "caelus\n")
+
+    update_sway_visuals(t)
+    update_foot(t)
+    update_kitty_launcher(t)
+    update_fsel(t)
+    update_yazi(t)
+    update_gtk(t)
+    update_qt_and_kde(t)
+    update_browsers(t)
+
+    if reload_live:
+        subprocess.run(["swaymsg", "reload"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["pkill", "-USR1", "-x", "nvim"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def cmd_list() -> None:
+    active = read_active_id()
+    for tid in THEME_ORDER:
+        t = THEMES[tid]
+        suffix = " [active]" if tid == active else ""
+        print(f"{tid}\t{t['name']}{suffix}")
+
+
+def cmd_preview(raw_item: str) -> None:
+    tid = raw_item.split("\t", 1)[0]
+    t = resolve_theme(tid)
+    if not t:
+        return
+    reset = "\033[0m"
+    bold = "\033[1m"
+    fg_text = hex_to_ansi_fg(t["fg"])
+    fg_muted = hex_to_ansi_fg(t["muted"])
+    fg_acc = hex_to_ansi_fg(t["accent"])
+    swatches = [
+        ("Accent", t["accent"]),
+        ("Bright", t["accent_bright"]),
+        ("Deep BG", t["bg_deep"]),
+        ("Surface", t["surface"]),
+        ("Border", t["border"]),
+        ("Text", t["fg"]),
+    ]
+    print(f"  {bold}{fg_acc}{t['name']}{reset}  {fg_muted}({t['id']}){reset}\n")
+    bar = "  " + " ".join(f"{hex_to_ansi_bg(c)}      {reset}" for _, c in swatches)
+    print(bar)
+    print(bar)
+    labels = "  " + " ".join(f"{fg_text}{name:<6}{reset}" for name, _ in swatches)
+    print(labels)
+    codes = "  " + " ".join(f"{fg_muted}{c:<6}{reset}" for _, c in swatches)
+    print(codes)
+
+
+def main() -> None:
+    if len(sys.argv) < 2:
+        sys.exit(1)
+
+    cmd = sys.argv[1]
+    if cmd == "list":
+        cmd_list()
+    elif cmd == "preview":
+        item = sys.argv[2] if len(sys.argv) > 2 else os.environ.get("FSEL_PREVIEW_ITEM", "")
+        cmd_preview(item)
+    elif cmd == "apply":
+        if len(sys.argv) < 3:
+            sys.exit(1)
+        raw = sys.argv[2].split("\t", 1)[0]
+        t = resolve_theme(raw)
+        if not t:
+            sys.exit(1)
+        reload_live = "--no-reload" not in sys.argv
+        apply_theme(t, reload_live=reload_live)
+    else:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

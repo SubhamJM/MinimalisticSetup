@@ -1,0 +1,17 @@
+[opener]
+edit = [
+	{ run = "nvim %s", desc = "nvim", block = true, for = "unix" },
+]
+pdf = [
+	{ run = "zen-browser %s", desc = "Zen Browser", orphan = true, for = "unix" },
+]
+
+[open]
+prepend_rules = [
+	# PDF
+	{ mime = "application/pdf", use = [ "pdf", "open", "reveal" ] },
+	{ url = "*.pdf", use = [ "pdf", "open", "reveal" ] },
+
+	# Additional code/config MIME types
+	{ mime = "application/{toml,yaml,x-yaml,xml,xhtml+xml,typescript,x-shellscript,x-sh,x-httpd-php,sql,mbox}", use = [ "edit", "reveal" ] },
+]

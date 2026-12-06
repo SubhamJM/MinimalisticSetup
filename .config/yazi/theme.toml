@@ -1,0 +1,119 @@
+# Caelus Orange (Default) theme for Yazi
+
+[mgr]
+cwd = { fg = "#f4b585", bold = true }
+
+find_keyword  = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
+find_position = { fg = "#ef934d", bg = "reset", bold = true, italic = true }
+
+symlink_target = { fg = "#7ec9a3", italic = true }
+
+marker_copied   = { fg = "#7ec97e", bg = "#7ec97e" }
+marker_cut      = { fg = "#f16e65", bg = "#f16e65" }
+marker_marked   = { fg = "#71b4d6", bg = "#71b4d6" }
+marker_selected = { fg = "#ef934d", bg = "#ef934d" }
+
+count_copied   = { fg = "#0f0f0f", bg = "#7ec97e", bold = true }
+count_cut      = { fg = "#0f0f0f", bg = "#f16e65", bold = true }
+count_selected = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
+
+border_style = { fg = "#3b403c" }
+
+[tabs]
+active   = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
+inactive = { fg = "#f4decd", bg = "#272a28" }
+
+[mode]
+normal_main = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
+normal_alt  = { fg = "#ef934d", bg = "#272a28" }
+
+select_main = { fg = "#0f0f0f", bg = "#e28dc6", bold = true }
+select_alt  = { fg = "#e28dc6", bg = "#272a28" }
+
+unset_main = { fg = "#0f0f0f", bg = "#f16e65", bold = true }
+unset_alt  = { fg = "#f16e65", bg = "#272a28" }
+
+[indicator]
+parent  = { fg = "#f4decd", bg = "#272a28" }
+current = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
+preview = { underline = true }
+
+[status]
+perm_sep   = { fg = "#3b403c" }
+perm_type  = { fg = "#7ec97e" }
+perm_read  = { fg = "#ef934d" }
+perm_write = { fg = "#f16e65" }
+perm_exec  = { fg = "#7ec9a3" }
+
+progress_label  = { fg = "#f4decd", bold = true }
+progress_normal = { fg = "#ef934d", bg = "#1e1f1e" }
+progress_error  = { fg = "#f16e65", bg = "#1e1f1e" }
+
+[which]
+border          = { fg = "#ef934d" }
+mask            = { bg = "#0f0f0f" }
+cand            = { fg = "#ef934d", bold = true }
+rest            = { fg = "#a89f91" }
+desc            = { fg = "#f4decd" }
+separator_style = { fg = "#3b403c" }
+
+[confirm]
+border  = { fg = "#ef934d" }
+title   = { fg = "#f4b585", bold = true }
+body    = { fg = "#f4decd" }
+list    = { fg = "#d9cdb5" }
+btn_yes = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
+btn_no  = { fg = "#f4decd", bg = "#272a28" }
+
+[spot]
+border   = { fg = "#ef934d" }
+title    = { fg = "#f4b585", bold = true }
+tbl_col  = { fg = "#ef934d" }
+tbl_cell = { fg = "#0f0f0f", bg = "#f4b585", bold = true }
+
+[notify]
+title_info  = { fg = "#7ec97e" }
+title_warn  = { fg = "#ef934d" }
+title_error = { fg = "#f16e65" }
+
+[pick]
+border   = { fg = "#ef934d" }
+active   = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
+inactive = { fg = "#f4decd" }
+
+[input]
+border   = { fg = "#ef934d" }
+title    = { fg = "#f4b585", bold = true }
+value    = { fg = "#f4decd" }
+selected = { fg = "#0f0f0f", bg = "#ef934d" }
+
+[cmp]
+border   = { fg = "#ef934d" }
+active   = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
+inactive = { fg = "#f4decd" }
+
+[tasks]
+border  = { fg = "#ef934d" }
+title   = { fg = "#f4b585", bold = true }
+hovered = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
+
+[help]
+border  = { fg = "#ef934d" }
+chord   = { fg = "#ef934d", bold = true }
+action  = { fg = "#f4decd" }
+hovered = { fg = "#0f0f0f", bg = "#ef934d", bold = true }
+
+[filetype]
+rules = [
+	{ mime = "image/*", fg = "#f4b585" },
+	{ mime = "{audio,video}/*", fg = "#e28dc6" },
+	{ mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#f16e65" },
+	{ mime = "application/{pdf,doc,rtf}", fg = "#7ec9a3" },
+	{ mime = "vfs/{absent,stale}", fg = "#a89f91" },
+	{ url = "*", is = "orphan", fg = "#f4decd", bg = "#f16e65" },
+	{ url = "*", is = "exec",   fg = "#7ec97e" },
+	{ url = "*", is = "dummy",  fg = "#f4decd", bg = "#f16e65" },
+	{ url = "*/", is = "dummy", fg = "#f4decd", bg = "#f16e65" },
+	{ url = "*/", fg = "#ef934d", bold = true },
+	{ url = "*",  fg = "#f4decd" },
+]
