@@ -1,6 +1,6 @@
-# daccfiles
+# MinimalisticSetup
 
-A dark, keyboard-driven **Sway** dotfiles setup for Arch / CachyOS Linux—originally built around ***dacctal***'s `caelus` theme and customized into a complete laptop-ready desktop with dwindle auto-tiling, an interactive `swaybar`, a `fsel` app/clipboard/theme suite, `fish` + `zoxide`, Neovim, Yazi, and system-wide GTK/Qt6/browser theming.
+A dark, keyboard-driven **Sway** dotfiles setup for Arch / CachyOS Linux—originally built around ***dacctal***'s `caelus` theme (`daccfiles`) and customized into a complete laptop-ready desktop with dwindle auto-tiling, an interactive `swaybar`, a single-instance `fsel` launcher/clipboard/theme/wallpaper/power suite, `awww` wallpapers, `fish` + `zoxide`, Neovim, Yazi, and system-wide GTK/Qt6/browser theming.
 
 ---
 
@@ -9,15 +9,17 @@ A dark, keyboard-driven **Sway** dotfiles setup for Arch / CachyOS Linux—origi
 | Category | Choice | Purpose |
 | :--- | :--- | :--- |
 | **Window Manager** | `sway` + `autotiling` | Wayland tiling WM with Hyprland-style dwindle auto-splitting |
-| **Status Bar** | `swaybar` + [status.py](.config/sway/status.py) | Lightweight bar with clickable volume, battery, BT, Wi-Fi/Ethernet, and hotspot modules |
+| **Status Bar** | `swaybar` + [status.py](.config/sway/status.py) | Lightweight bar with date/time and clickable volume, battery, BT, Wi-Fi/Ethernet, and hotspot modules |
+| **Wallpaper Daemon** | `awww` (`awww-daemon`) | Lightweight Wayland wallpaper daemon with persistent caching and smooth transitions |
 | **Terminal & Shell** | `foot` + `fish` + `zoxide` | Primary terminal (`foot`), `fish` shell (greeting disabled), smart directory jumping (`z` / `zi`), `eza`, `btop`, `fastfetch` |
 | **App Launcher** | `fsel` (hosted in `kitty`) | Floating centered launcher with sharp Kitty-protocol icons ([launch-fsel.sh](.config/sway/launch-fsel.sh)) |
 | **Clipboard Manager** | `fsel` + `cliphist` + `wl-clipboard` | Unified text & image clipboard history with live previews ([launch-clipboard.sh](.config/sway/launch-clipboard.sh)) |
 | **Theme Switcher** | `fsel` + [themes.py](.config/sway/themes.py) | 6-theme switcher with swatch previews and live reload across Sway, terminals, Neovim, Yazi, GTK, Qt6, and browsers |
-| **Power Menu** | `fzf` ([powermenu.sh](.config/sway/powermenu.sh)) | Floating shutdown / reboot / suspend / hibernate / logout menu |
+| **Wallpaper Switcher** | `fsel` + `awww` ([launch-wallpaper.sh](.config/sway/launch-wallpaper.sh)) | Interactive picker for `~/Wallpapers` with live image previews ([wallpaper-preview.sh](.config/sway/wallpaper-preview.sh)) |
+| **Power Menu** | `fsel` ([powermenu.sh](.config/sway/powermenu.sh)) | Floating shutdown / reboot / suspend / hibernate / logout menu |
 | **Web Browser** | `zen-browser` (default) | Default system & Sway browser (`$BROWSER=zen-browser`, `zen.desktop`), with LibreWolf dark/CSS support included |
 | **File Managers** | `yazi` (TUI) + `dolphin` (GUI) | Terminal file manager (`y`) and Qt6 GUI file manager themed via `qt6ct` + `Breeze` |
-| **Editor** | `neovim` | `vim.pack` setup with `alpha-nvim`, `neo-tree`, `telescope`, `lualine`, `bufferline`, LSP, Treesitter, and live `SIGUSR1` theme sync |
+| **Editor** | `neovim` | `vim.pack` setup with `alpha-nvim`, `neo-tree`, `telescope`, `lualine`, `bufferline`, `blink.cmp`, `which-key`, LSP, Treesitter, and full dynamic theme sync via `current-theme.json` + `SIGUSR1` |
 | **System GUIs** | `pavucontrol`, `blueman-manager`, `kcmshell6` (`plasma-nm`) | Floating audio mixer, Bluetooth manager, and Wi-Fi connection UI triggered from `swaybar` |
 | **Screenshots & Brightness** | `grim` + `slurp` + `brightnessctl` + `libpulse` (`pactl`) | Region/full screenshots to clipboard, hardware brightness & volume keys |
 | **Fonts & Cursor** | `B612 Mono`, `JetBrainsMono Nerd Font`, `RobotoMono Nerd Font`, `Bibata-Original-Ice` | Consistent cockpit-inspired mono font, Nerd Font bar icons, and `25px` cursor |
@@ -33,7 +35,8 @@ A dark, keyboard-driven **Sway** dotfiles setup for Arch / CachyOS Linux—origi
 | `Super + Space` | Open `fsel` app launcher |
 | `Super + v` | Open `fsel` clipboard history (text & images) |
 | `Super + t` | Open `fsel` theme switcher |
-| `Super + p` | Open `fzf` power menu |
+| `Super + w` | Open `fsel` wallpaper switcher (`~/Wallpapers`) |
+| `Super + p` | Open `fsel` power menu |
 | `Super + b` | Open Zen Browser |
 | `Super + e` | Open Yazi file manager (`foot yazi`) |
 | `Super + q` | Close focused window |
@@ -63,7 +66,9 @@ A dark, keyboard-driven **Sway** dotfiles setup for Arch / CachyOS Linux—origi
 | `Super + Left-Click drag` | Move floating window |
 | `Super + Right-Click drag` | Resize floating window |
 | `Super + g` / `Super + c` | Horizontal split (`splith`) / Vertical split (`splitv`) |
-| `Super + s` / `Super + w` | Stacking / Tabbed layout |
+| `Super + s` | Stacking layout |
+
+*(All `fsel` menus—`Super + Space`, `Super + v`, `Super + t`, `Super + w`, and `Super + p`—are wrapped with [launch-single.sh](.config/sway/launch-single.sh) so repeated presses focus the existing popup instead of opening duplicates.)*
 
 ### Media, Brightness & Screenshots
 | Key | Action |
@@ -77,8 +82,9 @@ A dark, keyboard-driven **Sway** dotfiles setup for Arch / CachyOS Linux—origi
 
 ## Interactive `swaybar` Modules (Top-Right)
 
-Ordered left-to-right: **Volume** → **Battery** → **Bluetooth** → **Ethernet / Wi-Fi** → **Hotspot**
+Ordered left-to-right: **Date & Time** → **Volume** → **Battery** → **Bluetooth** → **Ethernet / Wi-Fi** → **Hotspot**
 
+* **Date & Time**: Displays minimalistic day, date, and 12-hour `HH:MM` clock (`Sun, Dec 06 · 06:02 PM`).
 * **Volume**: Left-click opens `pavucontrol` (floating); right/middle-click toggles mute; scroll up/down adjusts volume ±5%.
 * **Battery**: Displays percentage and charging status from `/sys/class/power_supply/BAT*` (turns urgent red at `<= 15%`).
 * **Bluetooth**: Shows powered state; left-click opens `blueman-manager` (floating).
@@ -112,14 +118,14 @@ Press **`Super + t`** to preview and switch between 6 built-in themes. All theme
 ## Installation (Arch / CachyOS Linux)
 
 ```bash
-git clone https://github.com/dacctal/daccfiles.git ~/git/daccfiles
-cd ~/git/daccfiles
+git clone https://github.com/SubhamJM/MinimalisticSetup.git ~/git/MinimalisticSetup
+cd ~/git/MinimalisticSetup
 ./install.sh
 ```
 
 `./install.sh` automatically:
-1. Installs all required `pacman` packages, `AUR` packages (`yay`), and `fsel` from `Mjoyufull/fsel.git`.
-2. Backs up any conflicting configs and symlinks `.config/{sway,foot,fish,fastfetch,btop,fsel,yazi,nvim}` and `.themes/caelus`.
+1. Installs all required `pacman` packages (including `awww`), `AUR` packages (`yay`), and `fsel` from `Mjoyufull/fsel.git`.
+2. Backs up any conflicting configs/directories and symlinks `.config/{sway,foot,fish,fastfetch,btop,fsel,yazi,nvim}`, `.themes/caelus`, and `Wallpapers` (`~/Wallpapers`).
 3. Configures `environment.d`, dark GTK3/GTK4 + `gsettings`, `qt6ct`, default browser (`zen.desktop`), and applies the `caelus` theme across all apps.
 
 ### Post-Install Notes
