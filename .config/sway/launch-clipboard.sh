@@ -20,5 +20,5 @@ selected=$(
 )
 
 if [[ -n "${selected}" ]]; then
-  printf '%s\n' "${selected}" | cliphist decode | wl-copy
+  printf '%s\n' "${selected}" | cliphist decode | wl-copy >/dev/null 2>&1
 fi

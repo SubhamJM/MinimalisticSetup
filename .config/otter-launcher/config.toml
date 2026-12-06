@@ -88,7 +88,7 @@ cmd = "pmux -S {}"
 with_argument = true
 
 [[modules]]
-description = "power menu with fzf"
+description = "power menu with fsel"
 prefix = "p"
 cmd = """
 function power {
@@ -100,7 +100,7 @@ case $1 in
 "reboot") systemctl reboot ;;
 "shutdown") systemctl poweroff ;;
 esac fi }
-power $(echo -e 'reboot\nshutdown\nlogout\nsuspend\nhibernate' | fzf --reverse --no-scrollbar --padding 1,3 --prompt 'Power Menu: ' | tail -1)
+power $(echo -e 'reboot\nshutdown\nlogout\nsuspend\nhibernate' | fsel --dmenu -r --only-match --info-size 0)
 """
 
 [[modules]]

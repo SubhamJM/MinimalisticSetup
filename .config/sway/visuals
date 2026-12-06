@@ -1,5 +1,5 @@
 gaps inner 2px
-gaps outer 2px
+gaps outer -2px
 
 default_border pixel 2px
 default_floating_border pixel 2px
@@ -11,7 +11,8 @@ seat seat0 xcursor_theme Bibata-Original-Ice 25
 bar {
   swaybar_command swaybar
   status_command ~/.config/sway/status.py
-  status_padding 2
+  status_padding 0
+  status_edge_padding 0
   font JetBrainsMono Nerd Font SemiBold 10
   position top
   workspace_min_width 36

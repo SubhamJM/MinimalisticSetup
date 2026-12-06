@@ -180,21 +180,40 @@ def toggle_hotspot() -> None:
         refresh_event.set()
 
 
+def make_block(
+    name: str,
+    full_text: str,
+    color: str,
+    background: str = BG_DEFAULT,
+    border: str = BORDER_SUBTLE,
+    urgent: bool = False,
+) -> dict:
+    """Build a full-height swaybar status block flush with the bar edges."""
+    block = {
+        "name": name,
+        "full_text": full_text,
+        "color": color,
+        "background": background,
+        "border": border,
+        "border_top": 1 if urgent else 0,
+        "border_bottom": 1 if urgent else 0,
+        "border_left": 1,
+        "border_right": 1 if urgent else 0,
+        "separator": False,
+        "separator_block_width": 0,
+    }
+    if urgent:
+        block["urgent"] = True
+    return block
+
+
 def get_volume_block() -> dict:
     """Build the clickable/scrollable volume status block via pactl."""
     rc_vol, vol_out = run_cmd(["pactl", "get-sink-volume", "@DEFAULT_SINK@"])
     rc_mute, mute_out = run_cmd(["pactl", "get-sink-mute", "@DEFAULT_SINK@"])
 
     if rc_vol != 0:
-        return {
-            "name": "volume",
-            "full_text": " 󰕾 N/A ",
-            "color": FG_MUTED,
-            "background": BG_DEFAULT,
-            "border": BORDER_SUBTLE,
-            "separator": False,
-            "separator_block_width": 6,
-        }
+        return make_block("volume", " 󰕾 N/A ", FG_MUTED)
 
     match = re.search(r"(\d+)%", vol_out)
     vol = int(match.group(1)) if match else 0
@@ -214,30 +233,14 @@ def get_volume_block() -> dict:
         text = f" {icon} {vol}% "
         color = FG_ORANGE if vol > 100 else FG_DEFAULT
 
-    return {
-        "name": "volume",
-        "full_text": text,
-        "color": color,
-        "background": BG_DEFAULT,
-        "border": BORDER_SUBTLE,
-        "separator": False,
-        "separator_block_width": 6,
-    }
+    return make_block("volume", text, color)
 
 
 def get_battery_block() -> dict:
     """Build the battery percentage block from sysfs."""
     bat_dirs = sorted(glob.glob("/sys/class/power_supply/BAT*"))
     if not bat_dirs:
-        return {
-            "name": "battery",
-            "full_text": " 󰁹 N/A ",
-            "color": FG_MUTED,
-            "background": BG_DEFAULT,
-            "border": BORDER_SUBTLE,
-            "separator": False,
-            "separator_block_width": 6,
-        }
+        return make_block("battery", " 󰁹 N/A ", FG_MUTED)
 
     bat_dir = bat_dirs[0]
     try:
@@ -270,31 +273,24 @@ def get_battery_block() -> dict:
         icon = "󰁹"
         color = FG_DEFAULT
 
-    return {
-        "name": "battery",
-        "full_text": f" {icon} {cap}% ",
-        "color": color,
-        "background": BG_DEFAULT,
-        "border": FG_RED if urgent else BORDER_SUBTLE,
-        "urgent": urgent,
-        "separator": False,
-        "separator_block_width": 6,
-    }
+    return make_block(
+        "battery",
+        f" {icon} {cap}% ",
+        color,
+        border=FG_RED if urgent else BORDER_SUBTLE,
+        urgent=urgent,
+    )
 
 
 def get_bluetooth_block() -> dict:
     """Build the clickable Bluetooth status block."""
     rc, out = run_cmd(["bluetoothctl", "show"])
     powered = rc == 0 and "Powered: yes" in out
-    return {
-        "name": "bluetooth",
-        "full_text": " 󰂯 BT " if powered else " 󰂲 BT ",
-        "color": FG_BLUE if powered else FG_MUTED,
-        "background": BG_DEFAULT,
-        "border": BORDER_SUBTLE,
-        "separator": False,
-        "separator_block_width": 6,
-    }
+    return make_block(
+        "bluetooth",
+        " 󰂯 BT " if powered else " 󰂲 BT ",
+        FG_BLUE if powered else FG_MUTED,
+    )
 
 
 def is_ethernet_connected() -> bool:
@@ -311,27 +307,11 @@ def is_ethernet_connected() -> bool:
 def get_wifi_block(hotspot_active: bool) -> dict:
     """Build the clickable network (Ethernet-priority / Wi-Fi) status block."""
     if is_ethernet_connected():
-        return {
-            "name": "wifi",
-            "full_text": " 󰈀 Ethernet ",
-            "color": FG_NET,
-            "background": BG_DEFAULT,
-            "border": BORDER_SUBTLE,
-            "separator": False,
-            "separator_block_width": 6,
-        }
+        return make_block("wifi", " 󰈀 Ethernet ", FG_NET)
 
     rc_radio, radio = run_cmd(["nmcli", "radio", "wifi"])
     if rc_radio == 0 and radio == "disabled":
-        return {
-            "name": "wifi",
-            "full_text": " 󰤭 Wi-Fi Off ",
-            "color": FG_MUTED,
-            "background": BG_DEFAULT,
-            "border": BORDER_SUBTLE,
-            "separator": False,
-            "separator_block_width": 6,
-        }
+        return make_block("wifi", " 󰤭 Wi-Fi Off ", FG_MUTED)
 
     active_ssid = ""
     if not hotspot_active:
@@ -349,51 +329,31 @@ def get_wifi_block(hotspot_active: bool) -> dict:
         text = " 󰤨 Wi-Fi "
         color = FG_DEFAULT
 
-    return {
-        "name": "wifi",
-        "full_text": text,
-        "color": color,
-        "background": BG_DEFAULT,
-        "border": BORDER_SUBTLE,
-        "separator": False,
-        "separator_block_width": 6,
-    }
+    return make_block("wifi", text, color)
 
 
 def get_hotspot_block() -> tuple[dict, bool]:
     """Build the clickable Hotspot toggle block and return (block, is_active)."""
     if hotspot_busy:
-        return {
-            "name": "hotspot",
-            "full_text": " 󱄙 Hotspot... ",
-            "color": FG_DARK,
-            "background": BG_ACTIVE,
-            "border": BG_ACTIVE,
-            "separator": False,
-            "separator_block_width": 6,
-        }, False
+        return make_block(
+            "hotspot",
+            " 󱄙 Hotspot... ",
+            FG_DARK,
+            background=BG_ACTIVE,
+            border=BG_ACTIVE,
+        ), False
 
     active = bool(get_active_hotspot_name())
     if active:
-        return {
-            "name": "hotspot",
-            "full_text": " 󱄙 Hotspot: ON ",
-            "color": FG_DARK,
-            "background": BG_ACTIVE,
-            "border": BG_ACTIVE,
-            "separator": False,
-            "separator_block_width": 6,
-        }, True
+        return make_block(
+            "hotspot",
+            " 󱄙 Hotspot: ON ",
+            FG_DARK,
+            background=BG_ACTIVE,
+            border=BG_ACTIVE,
+        ), True
 
-    return {
-        "name": "hotspot",
-        "full_text": " 󱄙 Hotspot ",
-        "color": FG_DEFAULT,
-        "background": BG_DEFAULT,
-        "border": BORDER_SUBTLE,
-        "separator": False,
-        "separator_block_width": 6,
-    }, False
+    return make_block("hotspot", " 󱄙 Hotspot ", FG_DEFAULT), False
 
 
 def handle_click_events() -> None:
