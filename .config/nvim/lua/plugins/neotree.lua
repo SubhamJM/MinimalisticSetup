@@ -293,29 +293,9 @@ require("neo-tree").setup({
 	},
 })
 
-vim.api.nvim_set_hl(0, "NeoTreeNormal", {
-	bg = "NONE",
-})
-
-vim.api.nvim_set_hl(0, "NeoTreeNormalNC", {
-	bg = "NONE",
-})
-
-vim.api.nvim_set_hl(0, "NeoTreeEndOfBuffer", {
-	bg = "NONE",
-})
-
-vim.api.nvim_set_hl(0, "NeoTreeCursorLine", {
-	bg = "#2a2d3a",
-})
-
-vim.api.nvim_set_hl(0, "NeoTreeRootName", {
-	bold = true,
-})
-
-vim.api.nvim_set_hl(0, "NeoTreeIndentMarker", {
-	fg = "#555555",
-})
+if _G.apply_active_theme_highlights then
+	_G.apply_active_theme_highlights()
+end
 
 vim.cmd([[nnoremap \ :Neotree reveal<cr>]])
 vim.keymap.set("n", "<leader>e", ":Neotree toggle position=right<CR>", { noremap = true, silent = true }) -- focus file explorer

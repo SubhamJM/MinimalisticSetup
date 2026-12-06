@@ -11,8 +11,8 @@ local function load_theme_pal()
         accent = "#ef934d",
         accent_bright = "#f4b585",
         border = "#3b403c",
-        muted = "#8f8679",
-        fg_soft = "#a89f91",
+        muted = "#a89f91",
+        fg_soft = "#d9cdb5",
     }
     local state_file = vim.fn.expand("~/.config/sway/current-theme.json")
     if vim.fn.filereadable(state_file) == 1 then
