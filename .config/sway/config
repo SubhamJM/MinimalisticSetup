@@ -11,10 +11,10 @@ set $up k
 set $right l
 
 set $term foot
-set $menu kitty --app-id fsel-launcher -c ~/.config/sway/kitty-launcher.conf ~/.config/sway/launch-fsel.sh
-set $powermenu foot --app-id power-menu -T "Power Menu" -w 624x360 ~/.config/sway/powermenu.sh
-set $clipboard kitty --app-id fsel-clipboard -c ~/.config/sway/kitty-launcher.conf ~/.config/sway/launch-clipboard.sh
-set $themeswitcher kitty --app-id fsel-theme -c ~/.config/sway/kitty-launcher.conf ~/.config/sway/launch-theme-switcher.sh
+set $menu ~/.config/sway/launch-single.sh fsel-launcher kitty --app-id fsel-launcher -c ~/.config/sway/kitty-launcher.conf ~/.config/sway/launch-fsel.sh
+set $powermenu ~/.config/sway/launch-single.sh power-menu foot --app-id power-menu -T "Power Menu" -w 624x360 ~/.config/sway/powermenu.sh
+set $clipboard ~/.config/sway/launch-single.sh fsel-clipboard kitty --app-id fsel-clipboard -c ~/.config/sway/kitty-launcher.conf ~/.config/sway/launch-clipboard.sh
+set $themeswitcher ~/.config/sway/launch-single.sh fsel-theme kitty --app-id fsel-theme -c ~/.config/sway/kitty-launcher.conf ~/.config/sway/launch-theme-switcher.sh
 for_window [app_id="fsel-launcher"] floating enable, border pixel 2, resize set 1040 px 660 px, move position center
 for_window [app_id="fsel-clipboard"] floating enable, border pixel 2, resize set 1040 px 660 px, move position center
 for_window [app_id="fsel-theme"] floating enable, border pixel 2, resize set 1040 px 660 px, move position center

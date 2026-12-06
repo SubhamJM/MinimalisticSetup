@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Interactive swaybar status command for battery, Bluetooth, Wi-Fi, and hotspot."""
+"""Interactive swaybar status command for date/time, audio, battery, Bluetooth, Wi-Fi, and hotspot."""
 
+from datetime import datetime
 import glob
+import html
 import json
 import os
 import re
@@ -189,9 +191,12 @@ def make_block(
     urgent: bool = False,
 ) -> dict:
     """Build a full-height swaybar status block flush with the bar edges."""
+    pad = '<span size="2000"> </span>'
+    escaped_text = html.escape(full_text.strip(), quote=False)
     block = {
         "name": name,
-        "full_text": full_text,
+        "full_text": f" {pad}{escaped_text}{pad} ",
+        "markup": "pango",
         "color": color,
         "background": background,
         "border": border,
@@ -205,6 +210,13 @@ def make_block(
     if urgent:
         block["urgent"] = True
     return block
+
+
+def get_datetime_block() -> dict:
+    """Build a minimalistic day, date, and 12-hour HH:MM time block."""
+    now = datetime.now()
+    text = f" 󰥔 {now.strftime('%a, %b %d · %I:%M %p')} "
+    return make_block("datetime", text, FG_DEFAULT)
 
 
 def get_volume_block() -> dict:
@@ -407,6 +419,7 @@ def main() -> None:
     while True:
         hotspot_block, hotspot_active = get_hotspot_block()
         blocks = [
+            get_datetime_block(),
             get_volume_block(),
             get_battery_block(),
             get_bluetooth_block(),
@@ -416,7 +429,8 @@ def main() -> None:
         sys.stdout.write(json.dumps(blocks) + ",\n")
         sys.stdout.flush()
 
-        refresh_event.wait(timeout=REFRESH_INTERVAL_SEC)
+        seconds_to_minute = max(0.5, 60 - datetime.now().second + 0.05)
+        refresh_event.wait(timeout=min(REFRESH_INTERVAL_SEC, seconds_to_minute))
         refresh_event.clear()
 
 

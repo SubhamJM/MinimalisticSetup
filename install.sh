@@ -246,6 +246,7 @@ deploy_dotfiles() {
     status.py
     themes.py
     maximize.py
+    launch-single.sh
     powermenu.sh
     launch-fsel.sh
     launch-clipboard.sh
