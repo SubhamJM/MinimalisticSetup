@@ -772,6 +772,7 @@ def update_browsers(t: dict) -> None:
             'user_pref("browser.theme.content-theme", 0);\n'
             'user_pref("ui.systemUsesDarkTheme", 1);\n'
             'user_pref("layout.css.prefers-color-scheme.content-override", 0);\n'
+            'user_pref("zen.view.window.scheme", 0);\n'
             f'user_pref("zen.theme.accent-color", "{t["accent"]}");\n'
         )
         write_text(os.path.join(zen_profile, "user.js"), zen_user_js)
@@ -790,11 +791,15 @@ def update_browsers(t: dict) -> None:
   --lwt-text-color: {t['fg']} !important;
   --toolbar-bgcolor: {t['bg_deep']} !important;
   --toolbar-color: {t['fg']} !important;
+  --toolbar-text-color: {t['fg']} !important;
   --toolbar-field-background-color: {t['bg']} !important;
   --toolbar-field-color: {t['fg']} !important;
+  --toolbar-field-text-color: {t['fg']} !important;
   --toolbar-field-border-color: {t['border']} !important;
   --toolbar-field-focus-background-color: {t['bg_deep']} !important;
+  --toolbar-field-background-color-focus: {t['bg_deep']} !important;
   --toolbar-field-focus-color: {t['fg']} !important;
+  --toolbar-field-text-color-focus: {t['fg']} !important;
   --lwt-toolbar-field-highlight: {t['accent']} !important;
   --lwt-toolbar-field-highlight-text: {t['on_accent']} !important;
   --focus-outline-color: {t['accent']} !important;
@@ -803,6 +808,20 @@ def update_browsers(t: dict) -> None:
   --arrowpanel-background: {t['surface']} !important;
   --arrowpanel-color: {t['fg']} !important;
   --arrowpanel-border-color: {t['border']} !important;
+}}
+
+#urlbar,
+#urlbar[breakout-extend],
+#urlbar[open],
+#urlbar-input {{
+  --toolbar-field-text-color: {t['fg']} !important;
+  --toolbar-field-text-color-focus: {t['fg']} !important;
+  color: {t['fg']} !important;
+}}
+
+#urlbar-input::placeholder {{
+  color: {t['muted']} !important;
+  opacity: 1 !important;
 }}
 
 #urlbar[focused="true"] > #urlbar-background {{
