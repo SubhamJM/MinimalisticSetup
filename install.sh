@@ -62,7 +62,6 @@ PACMAN_PACKAGES=(
 
   # Terminal, shell & CLI tools
   foot
-  kitty
   fish
   eza
   fastfetch
@@ -73,6 +72,7 @@ PACMAN_PACKAGES=(
   zoxide
   ddcutil
   glib2
+  libqalculate
   python
 
   # Neovim tooling & build essentials
@@ -176,24 +176,24 @@ check_and_install_aur() {
   fi
 }
 
-check_and_install_fsel() {
-  if command -v fsel >/dev/null 2>&1 || [[ -x "$HOME/.local/bin/fsel" ]]; then
-    ok "fsel already installed"
+check_and_install_zenith() {
+  if command -v zenith-shell >/dev/null 2>&1 || [[ -x "$HOME/.local/bin/zenith-shell" ]]; then
+    ok "zenith-shell already installed"
     return 0
   fi
 
-  warn "fsel not found. Installing Mjoyufull's fsel fork (used by Super+Space, Super+v, Super+t)..."
-  if ! command -v cargo >/dev/null 2>&1; then
-    info "Installing rust for cargo..."
-    sudo pacman -S --needed rust
+  local zenith_src="$HOME/git/swaydy/DynamicYou/sway/gpui-shell"
+  if [[ -d "$zenith_src" ]]; then
+    info "Building zenith-shell from $zenith_src..."
+    if ! command -v cargo >/dev/null 2>&1; then
+      info "Installing rust for cargo..."
+      sudo pacman -S --needed rust
+    fi
+    (cd "$zenith_src" && cargo build --release --locked && mkdir -p "$HOME/.local/bin" && install -m 755 target/release/zenith-shell "$HOME/.local/bin/zenith-shell")
+    ok "zenith-shell installed to $HOME/.local/bin/zenith-shell"
+  else
+    warn "zenith-shell not found at $HOME/.local/bin/zenith-shell and source dir $zenith_src does not exist."
   fi
-
-  cargo install --git https://github.com/Mjoyufull/fsel.git
-  mkdir -p "$HOME/.local/bin"
-  if [[ -x "$HOME/.cargo/bin/fsel" && ! -e "$HOME/.local/bin/fsel" ]]; then
-    ln -s "$HOME/.cargo/bin/fsel" "$HOME/.local/bin/fsel"
-  fi
-  ok "fsel installed from Mjoyufull/fsel.git"
 }
 
 backup_and_link() {
@@ -237,7 +237,6 @@ deploy_dotfiles() {
     fish
     fastfetch
     btop
-    fsel
     yazi
     nvim
   )
@@ -255,16 +254,12 @@ deploy_dotfiles() {
     status.py
     themes.py
     maximize.py
-    launch-single.sh
-    start-fsel-server.sh
+    zenith-menu.sh
     powermenu.sh
-    launch-fsel.sh
+    launch-apps.sh
     launch-clipboard.sh
-    clip-preview.sh
     launch-theme-switcher.sh
-    theme-preview.sh
     launch-wallpaper.sh
-    wallpaper-preview.sh
   )
   for script in "${sway_scripts[@]}"; do
     if [[ -f "$REPO_DIR/.config/sway/$script" ]]; then
@@ -319,7 +314,7 @@ apply_initial_theme() {
   if [[ -f "$HOME/.config/sway/current-theme.json" ]]; then
     active_theme="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("id","caelus"))' "$HOME/.config/sway/current-theme.json" 2>/dev/null || echo caelus)"
   fi
-  info "Applying theme '$active_theme' across Sway, foot, kitty, fsel, Yazi, Neovim, GTK, Qt6, and browsers..."
+  info "Applying theme '$active_theme' across Sway, zenith-shell, foot, Yazi, Neovim, GTK, Qt6, and browsers..."
   python3 "$HOME/.config/sway/themes.py" apply "$active_theme" --no-reload
   ok "Theme '$active_theme' applied"
 }
@@ -332,7 +327,7 @@ info "Repository: $REPO_DIR"
 
 check_and_install_pacman
 check_and_install_aur
-check_and_install_fsel
+check_and_install_zenith
 deploy_dotfiles
 setup_environment_and_theming
 setup_browsers
@@ -354,11 +349,11 @@ Next steps / manual notes:
      'sudo systemctl enable --now NetworkManager bluetooth'
   4. Keybinds quick reference:
      - Super + Enter       : foot terminal (fish + zoxide)
-     - Super + Space       : fsel app launcher
-     - Super + v           : fsel clipboard manager (text + images via cliphist)
-     - Super + t           : fsel theme switcher (6 themes)
-     - Super + w           : fsel wallpaper switcher (~/Wallpapers)
-     - Super + p           : fzf power menu
+     - Super + Space       : zenith-shell app launcher (+ calculator & web search)
+     - Super + v           : zenith-shell clipboard manager (via cliphist)
+     - Super + t           : zenith-shell theme switcher (6 themes)
+     - Super + w           : zenith-shell wallpaper switcher (~/Wallpapers)
+     - Super + p           : zenith-shell power menu
      - Super + b           : Zen Browser
      - Super + f / Shift+f : Maximize window / Fullscreen
      - Super + ~ / q       : Toggle floating / Close window

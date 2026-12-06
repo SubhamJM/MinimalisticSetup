@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Central theme switcher for Sway, foot, kitty, fsel, fzf, Yazi, Neovim, GTK, Qt6/Dolphin, LibreWolf, and Zen."""
+"""Central theme switcher for Sway, zenith-shell, foot, fzf, Yazi, Neovim, GTK, Qt6/Dolphin, LibreWolf, and Zen."""
 
 import configparser
 import html
@@ -319,68 +319,19 @@ def update_foot(t: dict) -> None:
     write_text(path, text)
 
 
-def update_kitty_launcher(t: dict) -> None:
-    path = os.path.join(HOME, ".config/sway/kitty-launcher.conf")
+def update_palette_conf(t: dict) -> None:
+    path = os.path.join(HOME, ".config/sway/palette.conf")
     content = (
-        "# Minimal Kitty config used for fsel app/clipboard/theme popups\n"
-        "font_family      B612 Mono\n"
-        "font_size        10.0\n\n"
-        f"background        {t['bg_deep']}\n"
-        f"foreground        {t['fg']}\n"
-        f"cursor            {t['accent']}\n"
-        f"cursor_text_color {t['on_accent']}\n\n"
-        f"color0  {t['surface']}\n"
-        f"color8  {t['border']}\n"
-        f"color1  {t['red']}\n"
-        f"color9  {t['red_bright']}\n"
-        f"color2  {t['green']}\n"
-        f"color10 {t['green_bright']}\n"
-        f"color3  {t['yellow']}\n"
-        f"color11 {t['yellow_bright']}\n"
-        f"color4  {t['blue']}\n"
-        f"color12 {t['blue_bright']}\n"
-        f"color5  {t['magenta']}\n"
-        f"color13 {t['magenta_bright']}\n"
-        f"color6  {t['cyan']}\n"
-        f"color14 {t['cyan_bright']}\n"
-        f"color7  {t['fg_soft']}\n"
-        f"color15 {t['fg']}\n\n"
-        "window_padding_width    8\n"
-        "remember_window_size    no\n"
-        "initial_window_width    1040\n"
-        "initial_window_height   660\n"
-        "confirm_os_window_close 0\n"
-        "hide_window_decorations yes\n"
-        "enable_audio_bell       no\n"
+        f"# {t['name']} palette for zenith-shell\n"
+        f"set $theme_bg      {t['bg']}\n"
+        f"set $theme_fg      {t['fg']}\n"
+        f"set $theme_accent  {t['accent']}\n"
+        f"set $theme_muted   {t['muted']}\n"
+        f"set $theme_border  {t['border']}\n"
+        f"set $theme_urgent  {t['red']}\n"
+        f"set $theme_ink     {t['on_accent']}\n"
     )
     write_text(path, content)
-
-
-def update_fsel(t: dict) -> None:
-    path = os.path.join(HOME, ".config/fsel/config.toml")
-    if not os.path.exists(path):
-        return
-    with open(path, encoding="utf-8") as f:
-        text = f.read()
-
-    replacements = {
-        "highlight_color": t["accent"],
-        "main_border_color": t["accent"],
-        "apps_border_color": t["border"],
-        "input_border_color": t["accent"],
-        "main_text_color": t["fg"],
-        "apps_text_color": t["fg_soft"],
-        "input_text_color": t["fg"],
-        "header_title_color": t["accent_bright"],
-    }
-    for key, val in replacements.items():
-        text = re.sub(
-            rf'^({key}\s*=\s*)"[^"]*"',
-            rf'\1"{val}"',
-            text,
-            flags=re.MULTILINE,
-        )
-    write_text(path, text)
 
 
 def update_yazi(t: dict) -> None:
@@ -960,9 +911,8 @@ def apply_theme(t: dict, reload_live: bool = True) -> None:
     write_text(os.path.join(HOME, ".local/state/nvim/active_colorscheme"), "caelus\n")
 
     update_sway_visuals(t)
+    update_palette_conf(t)
     update_foot(t)
-    update_kitty_launcher(t)
-    update_fsel(t)
     update_yazi(t)
     update_gtk(t)
     update_qt_and_kde(t)
@@ -972,22 +922,17 @@ def apply_theme(t: dict, reload_live: bool = True) -> None:
         subprocess.run(["swaymsg", "reload"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         subprocess.run(["pkill", "-USR1", "-x", "nvim"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         subprocess.run(["pkill", "-USR1", "-f", "/\\.config/sway/status\\.py$"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        # Restart warm fsel kitty server so new popups pick up updated kitty-launcher.conf
-        subprocess.run(["pkill", "-f", "[k]itty -1 --instance-group fsel"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        subprocess.Popen(
-            ["kitty", "-1", "--instance-group", "fsel", "--start-as=hidden", "-c", os.path.join(HOME, ".config/sway/kitty-launcher.conf")],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            start_new_session=True,
-        )
 
 
-def cmd_list() -> None:
+def cmd_list(names_only: bool = False) -> None:
     active = read_active_id()
     for tid in THEME_ORDER:
         t = THEMES[tid]
         suffix = " [active]" if tid == active else ""
-        print(f"{tid}\t{t['name']}{suffix}")
+        if names_only:
+            print(f"{t['name']}{suffix}")
+        else:
+            print(f"{tid}\t{t['name']}{suffix}")
 
 
 def cmd_preview(raw_item: str) -> None:
@@ -1062,7 +1007,7 @@ def main() -> None:
 
     cmd = sys.argv[1]
     if cmd == "list":
-        cmd_list()
+        cmd_list(names_only="--names" in sys.argv)
     elif cmd == "preview":
         item = sys.argv[2] if len(sys.argv) > 2 else os.environ.get("FSEL_PREVIEW_ITEM", "")
         cmd_preview(item)

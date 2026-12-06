@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
-
-(sleep 0.08; swaymsg '[app_id="fsel-wallpaper"] border pixel 2, resize set 1040 px 660 px, move position center' >/dev/null 2>&1 || true) &
-
 wall_dir="$HOME/Wallpapers"
 if [[ ! -d "${wall_dir}" ]]; then
   notify-send "Wallpaper" "Directory not found: ${wall_dir}" >/dev/null 2>&1 || true
@@ -26,9 +22,7 @@ fi
 
 selected=$(
   printf '%s\n' "${wallpapers[@]}" |
-    fsel --dmenu -r --only-match \
-      --info-size 65 \
-      --preview ~/.config/sway/wallpaper-preview.sh || true
+    ~/.config/sway/zenith-menu.sh --wallpapers "${wall_dir}" || true
 )
 
 if [[ -n "${selected}" ]]; then

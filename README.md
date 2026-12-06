@@ -1,6 +1,6 @@
 # MinimalisticSetup
 
-A dark, keyboard-driven **Sway** dotfiles setup for Arch / CachyOS Linux—originally built around ***dacctal***'s `caelus` theme (`daccfiles`) and customized into a complete laptop-ready desktop with dwindle auto-tiling, an interactive `swaybar`, a single-instance `fsel` launcher/clipboard/theme/wallpaper/power suite, `awww` wallpapers, `fish` + `zoxide`, Neovim, Yazi, and system-wide GTK/Qt6/browser theming.
+A dark, keyboard-driven **Sway** dotfiles setup for Arch / CachyOS Linux—originally built around ***dacctal***'s `caelus` theme (`daccfiles`) and customized into a complete laptop-ready desktop with dwindle auto-tiling, an interactive `swaybar`, a single-instance Rust/GPUI `zenith-shell` launcher/clipboard/theme/wallpaper/power suite, `awww` wallpapers, `fish` + `zoxide`, Neovim, Yazi, and system-wide GTK/Qt6/browser theming.
 
 ---
 
@@ -12,11 +12,11 @@ A dark, keyboard-driven **Sway** dotfiles setup for Arch / CachyOS Linux—origi
 | **Status Bar** | `swaybar` + [status.py](.config/sway/status.py) | Lightweight bar with date/time and clickable volume, battery, BT, Wi-Fi/Ethernet, and hotspot modules |
 | **Wallpaper Daemon** | `awww` (`awww-daemon`) | Lightweight Wayland wallpaper daemon with persistent caching and smooth transitions |
 | **Terminal & Shell** | `foot` + `fish` + `zoxide` | Primary terminal (`foot`), `fish` shell (greeting disabled), smart directory jumping (`z` / `zi`), `eza`, `btop`, `fastfetch` |
-| **App Launcher** | `fsel` (hosted in `kitty`) | Floating centered launcher with sharp Kitty-protocol icons ([launch-fsel.sh](.config/sway/launch-fsel.sh)) |
-| **Clipboard Manager** | `fsel` + `cliphist` + `wl-clipboard` | Unified text & image clipboard history with live previews ([launch-clipboard.sh](.config/sway/launch-clipboard.sh)) |
-| **Theme Switcher** | `fsel` + [themes.py](.config/sway/themes.py) | 6-theme switcher with swatch previews and live reload across Sway, terminals, Neovim, Yazi, GTK, Qt6, and browsers |
-| **Wallpaper Switcher** | `fsel` + `awww` ([launch-wallpaper.sh](.config/sway/launch-wallpaper.sh)) | Interactive picker for `~/Wallpapers` with live image previews ([wallpaper-preview.sh](.config/sway/wallpaper-preview.sh)) |
-| **Power Menu** | `fsel` ([powermenu.sh](.config/sway/powermenu.sh)) | Floating shutdown / reboot / suspend / hibernate / logout menu |
+| **App Launcher** | `zenith-shell` (`--apps`) | Native GPUI centered launcher with app icons, subsequence search, `=` calculator (`qalc`), and `?` web search ([launch-apps.sh](.config/sway/launch-apps.sh)) |
+| **Clipboard Manager** | `zenith-shell` (`--clipboard`) + `cliphist` + `wl-clipboard` | Split text & image clipboard history with live preview and `Copy` button ([launch-clipboard.sh](.config/sway/launch-clipboard.sh)) |
+| **Theme Switcher** | `zenith-shell` + [themes.py](.config/sway/themes.py) | 6-theme switcher with live reload across Sway, `zenith-shell`, terminals, Neovim, Yazi, GTK, Qt6, and browsers |
+| **Wallpaper Switcher** | `zenith-shell` (`--wallpapers`) + `awww` ([launch-wallpaper.sh](.config/sway/launch-wallpaper.sh)) | Interactive picker for `~/Wallpapers` with native GPUI image preview |
+| **Power Menu** | `zenith-shell` (`-p Power`) ([powermenu.sh](.config/sway/powermenu.sh)) | Floating shutdown / reboot / suspend / hibernate / logout menu |
 | **Web Browser** | `zen-browser` (default) | Default system & Sway browser (`$BROWSER=zen-browser`, `zen.desktop`), with LibreWolf dark/CSS support included |
 | **File Managers** | `yazi` (TUI) + `dolphin` (GUI) | Terminal file manager (`y`) and Qt6 GUI file manager themed via `qt6ct` + `Breeze` |
 | **Editor** | `neovim` | `vim.pack` setup with `alpha-nvim`, `neo-tree`, `telescope`, `lualine`, `bufferline`, `blink.cmp`, `which-key`, LSP, Treesitter, and full dynamic theme sync via `current-theme.json` + `SIGUSR1` |
@@ -32,11 +32,11 @@ A dark, keyboard-driven **Sway** dotfiles setup for Arch / CachyOS Linux—origi
 | Keybind | Action |
 | :--- | :--- |
 | `Super + Enter` | Open terminal (`foot` running `fish`) |
-| `Super + Space` | Open `fsel` app launcher |
-| `Super + v` | Open `fsel` clipboard history (text & images) |
-| `Super + t` | Open `fsel` theme switcher |
-| `Super + w` | Open `fsel` wallpaper switcher (`~/Wallpapers`) |
-| `Super + p` | Open `fsel` power menu |
+| `Super + Space` | Open `zenith-shell` app launcher |
+| `Super + v` | Open `zenith-shell` clipboard history (text & images) |
+| `Super + t` | Open `zenith-shell` theme switcher |
+| `Super + w` | Open `zenith-shell` wallpaper switcher (`~/Wallpapers`) |
+| `Super + p` | Open `zenith-shell` power menu |
 | `Super + b` | Open Zen Browser |
 | `Super + e` | Open Yazi file manager (`foot yazi`) |
 | `Super + q` | Close focused window |
@@ -68,7 +68,7 @@ A dark, keyboard-driven **Sway** dotfiles setup for Arch / CachyOS Linux—origi
 | `Super + g` / `Super + c` | Horizontal split (`splith`) / Vertical split (`splitv`) |
 | `Super + s` | Stacking layout |
 
-*(All `fsel` menus—`Super + Space`, `Super + v`, `Super + t`, `Super + w`, and `Super + p`—are wrapped with [launch-single.sh](.config/sway/launch-single.sh) so repeated presses focus the existing popup instead of opening duplicates.)*
+*(All `zenith-shell` menus—`Super + Space`, `Super + v`, `Super + t`, `Super + w`, and `Super + p`—connect to the warm `zenith-shell daemon` started in [exec](.config/sway/exec) so repeated presses focus the existing popup and opening a different menu closes the previous one.)*
 
 ### Media, Brightness & Screenshots
 | Key | Action |
@@ -95,7 +95,7 @@ Ordered left-to-right: **Date & Time** → **Volume** → **Battery** → **Blue
 
 ## Dynamic Theme Switcher (`Super + t`)
 
-Press **`Super + t`** to preview and switch between 6 built-in themes. All themes keep Caelus's neutral dark-grey base (`#0f0f0f` / `#141514` / `#1e1f1e` / `#3b403c`) while changing accent and syntax/UI colors across Sway, `swaybar`, `foot`, `kitty`, `fsel`, `fzf`, `yazi`, `neovim`, GTK3/GTK4, Qt6/Dolphin, Zen Browser, and LibreWolf:
+Press **`Super + t`** to switch between 6 built-in themes. All themes keep Caelus's neutral dark-grey base (`#0f0f0f` / `#141514` / `#1e1f1e` / `#3b403c`) while changing accent and syntax/UI colors across Sway, `swaybar`, `zenith-shell`, `foot`, `fzf`, `yazi`, `neovim`, GTK3/GTK4, Qt6/Dolphin, Zen Browser, and LibreWolf:
 
 1. `Caelus Orange (Default)` (`#ef934d`)
 2. `Sky Blue` (`#5cc4f5`)
@@ -124,8 +124,8 @@ cd ~/git/MinimalisticSetup
 ```
 
 `./install.sh` automatically:
-1. Installs all required `pacman` packages (including `awww`), `AUR` packages (`yay`), and `fsel` from `Mjoyufull/fsel.git`.
-2. Backs up any conflicting configs/directories and symlinks `.config/{sway,foot,fish,fastfetch,btop,fsel,yazi,nvim}`, `.themes/caelus`, and `Wallpapers` (`~/Wallpapers`).
+1. Installs all required `pacman` packages (including `awww` and `libqalculate`), `AUR` packages (`yay`), and builds/installs `zenith-shell` to `~/.local/bin/zenith-shell`.
+2. Backs up any conflicting configs/directories and symlinks `.config/{sway,foot,fish,fastfetch,btop,yazi,nvim}`, `.themes/caelus`, and `Wallpapers` (`~/Wallpapers`).
 3. Configures `environment.d`, dark GTK3/GTK4 + `gsettings`, `qt6ct`, default browser (`zen.desktop`), and applies the `caelus` theme across all apps.
 
 ### Post-Install Notes
