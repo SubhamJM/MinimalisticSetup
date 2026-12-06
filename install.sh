@@ -262,71 +262,12 @@ deploy_dotfiles() {
 }
 
 setup_environment_and_theming() {
-  info "Configuring GTK, Qt6, environment variables, and default browser..."
+  info "Configuring environment variables and default browser..."
 
   mkdir -p "$HOME/.config/environment.d"
   cat >"$HOME/.config/environment.d/90-sway-qt.conf" <<'EOF'
 QT_QPA_PLATFORMTHEME=qt6ct
 BROWSER=zen-browser
-EOF
-
-  mkdir -p "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"
-  cat >"$HOME/.config/gtk-3.0/settings.ini" <<'EOF'
-[Settings]
-gtk-application-prefer-dark-theme=true
-gtk-cursor-theme-name=Bibata-Original-Ice
-gtk-cursor-theme-size=25
-gtk-font-name=Noto Sans, 10
-gtk-icon-theme-name=breeze-dark
-gtk-theme-name=caelus
-EOF
-
-  cat >"$HOME/.config/gtk-4.0/settings.ini" <<'EOF'
-[Settings]
-gtk-application-prefer-dark-theme=true
-gtk-cursor-theme-name=Bibata-Original-Ice
-gtk-cursor-theme-size=25
-gtk-font-name=Noto Sans, 10
-gtk-icon-theme-name=breeze-dark
-gtk-theme-name=caelus
-EOF
-
-  if command -v gsettings >/dev/null 2>&1 && [[ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
-    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' || true
-    gsettings set org.gnome.desktop.interface gtk-theme 'caelus' || true
-    gsettings set org.gnome.desktop.interface icon-theme 'breeze-dark' || true
-    gsettings set org.gnome.desktop.interface cursor-theme 'Bibata-Original-Ice' || true
-    gsettings set org.gnome.desktop.interface cursor-size 25 || true
-    ok "Applied GTK/GNOME gsettings"
-  else
-    warn "No active D-Bus session; gsettings will rely on GTK settings.ini until logged into Sway."
-  fi
-
-  mkdir -p "$HOME/.config/qt6ct/colors"
-  cat >"$HOME/.config/qt6ct/qt6ct.conf" <<EOF
-[Appearance]
-color_scheme_path=$HOME/.config/qt6ct/colors/caelus.conf
-custom_palette=true
-icon_theme=breeze-dark
-standard_dialogs=default
-style=Breeze
-
-[Fonts]
-fixed="B612 Mono,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
-general="Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
-
-[Interface]
-activate_item_on_single_click=1
-buttonbox_layout=0
-cursor_flash_time=1000
-dialog_buttons_have_icons=1
-double_click_interval=400
-keyboard_scheme=2
-menus_have_icons=true
-show_shortcuts_in_context_menus=true
-toolbutton_style=4
-underline_shortcut=1
-wheel_scroll_lines=3
 EOF
 
   if command -v xdg-settings >/dev/null 2>&1 && [[ -f /usr/share/applications/zen.desktop ]]; then

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Central theme switcher for Sway, foot, kitty, fsel, fzf, Yazi, Neovim, GTK, Qt6/Dolphin, LibreWolf, and Zen."""
 
+import configparser
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -204,6 +206,34 @@ def write_text(path: str, content: str) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write(content)
+
+
+def set_ini_value(path: str, section: str, key: str, value: str) -> None:
+    """Update one INI value while leaving unrelated application settings intact."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            content = f.read()
+    except FileNotFoundError:
+        content = ""
+
+    section_match = re.search(rf"(?m)^\[{re.escape(section)}\][ \t]*$", content)
+    if section_match:
+        section_end = re.search(r"(?m)^\[[^\]\n]+\][ \t]*$", content[section_match.end():])
+        end = section_match.end() + section_end.start() if section_end else len(content)
+        body = content[section_match.end():end]
+        updated, count = re.subn(
+            rf"(?m)^{re.escape(key)}[ \t]*=[^\n]*$",
+            f"{key}={value}",
+            body,
+            count=1,
+        )
+        if not count:
+            updated = f"\n{key}={value}" + body
+        content = content[:section_match.end()] + updated + content[end:]
+    else:
+        content = content.rstrip("\n") + f"\n\n[{section}]\n{key}={value}\n"
+
+    write_text(path, content)
 
 
 def update_sway_visuals(t: dict) -> None:
@@ -478,6 +508,18 @@ rules = [
 
 
 def update_gtk(t: dict) -> None:
+    gtk_settings = (
+        "[Settings]\n"
+        "gtk-application-prefer-dark-theme=true\n"
+        "gtk-cursor-theme-name=Bibata-Original-Ice\n"
+        "gtk-cursor-theme-size=25\n"
+        "gtk-font-name=Noto Sans, 10\n"
+        "gtk-icon-theme-name=breeze-dark\n"
+        "gtk-theme-name=caelus\n"
+    )
+    for version in ("gtk-3.0", "gtk-4.0"):
+        write_text(os.path.join(HOME, f".config/{version}/settings.ini"), gtk_settings)
+
     gtk3 = f"""/* {t['name']} theme overrides for GTK3 */
 @define-color accent_color {t['accent']};
 @define-color accent_bg_color {t['accent']};
@@ -573,8 +615,57 @@ check:checked, radio:checked, progressbar progress, scale highlight {{
 """
     write_text(os.path.join(HOME, ".config/gtk-4.0/gtk.css"), gtk4)
 
+    if os.environ.get("DBUS_SESSION_BUS_ADDRESS") and shutil.which("gsettings"):
+        for key, value in (
+            ("color-scheme", "prefer-dark"),
+            ("gtk-theme", "caelus"),
+            ("icon-theme", "breeze-dark"),
+            ("cursor-theme", "Bibata-Original-Ice"),
+            ("cursor-size", "25"),
+        ):
+            subprocess.run(
+                ["gsettings", "set", "org.gnome.desktop.interface", key, value],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=False,
+            )
+
 
 def update_qt_and_kde(t: dict) -> None:
+    qt6ct_config = os.path.join(HOME, ".config/qt6ct/qt6ct.conf")
+    config = configparser.ConfigParser(interpolation=None)
+    config.optionxform = str
+    config.read(qt6ct_config)
+    if not config.has_section("Appearance"):
+        config.add_section("Appearance")
+    appearance = config["Appearance"]
+    appearance["color_scheme_path"] = f"{HOME}/.config/qt6ct/colors/caelus.conf"
+    appearance["custom_palette"] = "true"
+    appearance["icon_theme"] = "breeze-dark"
+    appearance["style"] = "Breeze"
+    if not config.has_section("Fonts"):
+        config["Fonts"] = {
+            "fixed": '"B612 Mono,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"',
+            "general": '"Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"',
+        }
+    if not config.has_section("Interface"):
+        config["Interface"] = {
+            "activate_item_on_single_click": "1",
+            "buttonbox_layout": "0",
+            "cursor_flash_time": "1000",
+            "dialog_buttons_have_icons": "1",
+            "double_click_interval": "400",
+            "keyboard_scheme": "2",
+            "menus_have_icons": "true",
+            "show_shortcuts_in_context_menus": "true",
+            "toolbutton_style": "4",
+            "underline_shortcut": "1",
+            "wheel_scroll_lines": "3",
+        }
+    os.makedirs(os.path.dirname(qt6ct_config), exist_ok=True)
+    with open(qt6ct_config, "w", encoding="utf-8") as f:
+        config.write(f, space_around_delimiters=False)
+
     fg = hex_to_argb(t["fg"])
     muted = hex_to_argb(t["muted"])
     btn = hex_to_argb(t["elevated"])
@@ -658,10 +749,12 @@ def update_qt_and_kde(t: dict) -> None:
     kdeglobals = (
         kde_palette
         + "[General]\nColorScheme=CaelusDark\nshadeSortColumn=true\n\n"
+        + "[UiSettings]\nColorScheme=CaelusDark\n\n"
         + "[Icons]\nTheme=breeze-dark\n\n"
-        + "[KDE]\nAnimationDurationFactor=0.25\ncontrast=4\nwidgetStyle=Breeze\n"
+        + "[KDE]\nAnimationDurationFactor=0.25\ncontrast=4\nwidgetStyle=qt6ct-style\n"
     )
     write_text(os.path.join(HOME, ".config/kdeglobals"), kdeglobals)
+    set_ini_value(os.path.join(HOME, ".config/dolphinrc"), "UiSettings", "ColorScheme", "CaelusDark")
 
 
 def find_mozilla_profiles(base_dirs: list[str]) -> list[str]:

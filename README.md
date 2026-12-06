@@ -127,6 +127,7 @@ cd ~/git/daccfiles
 * **Services**: On a fresh Arch install, enable `sudo systemctl enable --now NetworkManager bluetooth`.
 * **Login shell**: `foot` already launches `fish` directly; run `chsh -s /usr/bin/fish` if you also want `fish` on TTY/SSH logins.
 * **Neovim**: Open `nvim` once so `vim.pack` installs plugins.
+* **GTK and Dolphin colors**: The theme switcher writes GTK3/GTK4 settings, `gsettings`, KDE colors, and `qt6ct.conf` on every apply. Log out and back in after installation so `QT_QPA_PLATFORMTHEME=qt6ct` reaches newly launched Qt apps. Close and reopen Dolphin and other open apps after switching themes to load their new palettes.
 
 ---
 
