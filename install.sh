@@ -47,6 +47,8 @@ PACMAN_PACKAGES=(
   wl-clipboard
   cliphist
   brightnessctl
+  wlsunset
+  mako
   libpulse
   pavucontrol
   syncthing

@@ -244,23 +244,6 @@ def update_sway_visuals(t: dict) -> None:
     with open(path, encoding="utf-8") as f:
         text = f.read()
 
-    bar_colors = (
-        "  colors {\n"
-        "    background #141514\n"
-        f"    statusline {t['accent']}\n"
-        f"    separator {t['accent']}\n"
-        "    focused_background #1e1f1e\n"
-        f"    focused_statusline {t['accent']}\n"
-        f"    focused_separator {t['accent']}\n"
-        f"    focused_workspace {t['accent']} {t['accent']} #141514\n"
-        f"    active_workspace {t['green']} {t['green']} #141514\n"
-        "    inactive_workspace #3b403c #3b403c #f4decd\n"
-        f"    urgent_workspace {t['red']} {t['red']} #141514\n"
-        f"    binding_mode {t['blue']} {t['blue']} #141514\n"
-        "  }"
-    )
-    text = re.sub(r"  colors \{.*?\n  \}", bar_colors, text, count=1, flags=re.DOTALL)
-
     client_block = (
         f"client.focused            {t['accent']} {t['bg']} {t['fg']} {t['accent']} {t['accent']}\n"
         f"client.focused_inactive   {t['surface']} {t['bg']} {t['fg']} {t['surface']} {t['surface']}\n"
@@ -815,6 +798,7 @@ def update_browsers(t: dict) -> None:
             'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);\n'
             'user_pref("browser.theme.toolbar-theme", 0);\n'
             'user_pref("browser.theme.content-theme", 0);\n'
+            'user_pref("browser.in-content.dark-mode", true);\n'
             'user_pref("ui.systemUsesDarkTheme", 1);\n'
             'user_pref("layout.css.prefers-color-scheme.content-override", 0);\n'
             'user_pref("zen.view.window.scheme", 0);\n'
@@ -824,6 +808,7 @@ def update_browsers(t: dict) -> None:
 
         zen_chrome = f"""/* {t['name']} color theme for Zen Browser */
 :root {{
+  color-scheme: dark !important;
   --zen-primary-color: {t['accent']} !important;
   --zen-colors-primary: {t['bg']} !important;
   --zen-colors-secondary: {t['surface']} !important;
@@ -853,6 +838,75 @@ def update_browsers(t: dict) -> None:
   --arrowpanel-background: {t['surface']} !important;
   --arrowpanel-color: {t['fg']} !important;
   --arrowpanel-border-color: {t['border']} !important;
+  --sidebar-background-color: {t['bg']} !important;
+  --sidebar-text-color: {t['fg']} !important;
+  --sidebar-border-color: {t['border']} !important;
+  --lwt-sidebar-background-color: {t['bg']} !important;
+  --lwt-sidebar-text-color: {t['fg']} !important;
+  --lwt-sidebar-highlight-background-color: {t['elevated']} !important;
+  --lwt-sidebar-highlight-text-color: {t['accent']} !important;
+  --background-color-box: {t['surface']} !important;
+  --background-color-canvas: {t['bg']} !important;
+  --text-color: {t['fg']} !important;
+  --text-color-deemphasized: {t['muted']} !important;
+  --input-bgcolor: {t['surface']} !important;
+  --input-color: {t['fg']} !important;
+  --input-border-color: {t['border']} !important;
+  --button-bgcolor: {t['elevated']} !important;
+  --button-hover-bgcolor: {t['border']} !important;
+  --button-color: {t['fg']} !important;
+  --menu-background-color: {t['surface']} !important;
+  --menu-color: {t['fg']} !important;
+  --menu-border-color: {t['border']} !important;
+  --menuitem-hover-background-color: {t['elevated']} !important;
+}}
+
+#sidebar-box,
+#sidebar-header,
+#sidebar,
+#sidebar-panel-header,
+.sidebar-panel,
+#bookmarksPanel,
+#history-panel,
+#places,
+#placesToolbar,
+#placesList,
+#placeContent,
+tree.sidebar-placesTree {{
+  background-color: {t['bg']} !important;
+  color: {t['fg']} !important;
+  color-scheme: dark !important;
+}}
+
+#sidebar-box,
+#sidebar-header {{
+  border-color: {t['border']} !important;
+}}
+
+.sidebar-panel #search-box,
+#sidebar-search-container input,
+#sidebar-search-container moz-input-search,
+search-textbox {{
+  background-color: {t['surface']} !important;
+  color: {t['fg']} !important;
+  border: 1px solid {t['border']} !important;
+}}
+
+.sidebar-placesTreechildren::-moz-tree-row(selected),
+.sidebar-placesTreechildren::-moz-tree-row(selected, focus) {{
+  background-color: {t['elevated']} !important;
+}}
+
+.sidebar-placesTreechildren::-moz-tree-cell-text(selected),
+.sidebar-placesTreechildren::-moz-tree-cell-text(selected, focus) {{
+  color: {t['accent']} !important;
+}}
+
+menupopup,
+panel {{
+  --panel-background: {t['surface']} !important;
+  --panel-color: {t['fg']} !important;
+  --panel-border-color: {t['border']} !important;
 }}
 
 #urlbar,
@@ -880,8 +934,9 @@ def update_browsers(t: dict) -> None:
         write_text(os.path.join(zen_profile, "chrome/userChrome.css"), zen_chrome)
 
         zen_ucontent = f"""/* {t['name']} theme for Zen internal pages */
-@-moz-document url-prefix("about:") {{
+@-moz-document url-prefix("about:"), url-prefix("chrome://browser/"), url-prefix("chrome://global/") {{
   :root {{
+    color-scheme: dark !important;
     --in-content-page-background: {t['bg']} !important;
     --in-content-page-color: {t['fg']} !important;
     --in-content-box-background: {t['surface']} !important;
@@ -896,10 +951,29 @@ def update_browsers(t: dict) -> None:
     --in-content-link-color-hover: {t['accent_bright']} !important;
     --in-content-accent-color: {t['accent']} !important;
     --in-content-focus-outline-color: {t['accent']} !important;
+    --sidebar-background-color: {t['bg']} !important;
+    --sidebar-text-color: {t['fg']} !important;
+    --sidebar-border-color: {t['border']} !important;
     --zen-about-primary-background: {t['bg']} !important;
     --zen-about-primary-color: {t['accent']} !important;
     --zen-about-text-color: {t['fg']} !important;
     --zen-about-link-color: {t['accent']} !important;
+  }}
+
+  .sidebar-panel,
+  #bookmarksPanel,
+  #history-panel {{
+    background-color: {t['bg']} !important;
+    color: {t['fg']} !important;
+    color-scheme: dark !important;
+  }}
+
+  .sidebar-panel #search-box,
+  #sidebar-search-container input,
+  search-textbox {{
+    background-color: {t['surface']} !important;
+    color: {t['fg']} !important;
+    border: 1px solid {t['border']} !important;
   }}
 }}
 """
@@ -920,6 +994,11 @@ def apply_theme(t: dict, reload_live: bool = True) -> None:
 
     if reload_live:
         subprocess.run(["swaymsg", "reload"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(
+            ["swaymsg", "-t", "send_tick", "zenith-status-refresh"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
         subprocess.run(["pkill", "-USR1", "-x", "nvim"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         subprocess.run(["pkill", "-USR1", "-f", "/\\.config/sway/status\\.py$"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 

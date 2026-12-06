@@ -68,7 +68,7 @@ A dark, keyboard-driven **Sway** dotfiles setup for Arch / CachyOS Linux—origi
 | `Super + g` / `Super + c` | Horizontal split (`splith`) / Vertical split (`splitv`) |
 | `Super + s` | Stacking layout |
 
-*(All `zenith-shell` menus—`Super + Space`, `Super + v`, `Super + t`, `Super + w`, and `Super + p`—connect to the warm `zenith-shell daemon` started in [exec](.config/sway/exec) so repeated presses focus the existing popup and opening a different menu closes the previous one.)*
+*(All `zenith-shell` menus—`Super + Space`, `Super + v`, `Super + t`, `Super + w`, and `Super + p`—connect to the warm `zenith-shell daemon` started in [exec](.config/sway/exec) so repeated presses focus the existing popup and opening a different menu closes the previous one. Theme, Wallpaper, Clipboard, and Power menus open in Vim navigation mode: `j`/`k`/`h`/`l`/`g`/`G` to navigate, `/` to search, `Esc` to return to navigation or close, and `q` to close; the App Launcher opens directly in search mode.)*
 
 ### Media, Brightness & Screenshots
 | Key | Action |

@@ -1,13 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+export PATH="$HOME/.local/bin:$PATH"
+
 shell_bin="$HOME/.local/bin/zenith-shell"
-if [[ "${1:-}" != "daemon" ]]; then
-  sway_tag="${SWAYSOCK##*/}"
-  sway_tag="${sway_tag%.sock}"
+sway_tag="${SWAYSOCK##*/}"
+sway_tag="${sway_tag%.sock}"
+
+if [[ "${1:-}" != "daemon" && "${1:-}" != "bar" ]]; then
   if [[ -S "${XDG_RUNTIME_DIR:-/tmp}/zenith-menu-${sway_tag:-default}.sock" ]]; then
     exec "${shell_bin}" "$@"
   fi
+fi
+
+if [[ "${1:-}" == "bar" ]]; then
+  export ZENITH_LOCK_FILE="${ZENITH_LOCK_FILE:-${XDG_RUNTIME_DIR:-/tmp}/zenith-bar-${sway_tag:-default}.lock}"
 fi
 
 export ZENITH_SWAY_DIR="${ZENITH_SWAY_DIR:-$HOME/.config/sway}"
